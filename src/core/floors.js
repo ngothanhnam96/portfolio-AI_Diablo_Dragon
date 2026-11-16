@@ -1,0 +1,60 @@
+// The four depths under Núi Long Mạch. Floor 4 is the fallen dragon's lair.
+
+export const FLOORS = [
+  {
+    n: 1,
+    name: "Hang Tro Bụi",
+    en: "The Ash Hollows",
+    intro: "Tro đen phủ kín những hang đá nơi người làng từng khai đá ong.",
+    size: 50,
+    rooms: [9, 11],
+    packs: [1, 2],
+    eliteChance: 0.18,
+    eliteAffixes: 1,
+    pool: [["linhgom", 5], ["doitro", 3], ["ranhoa", 2]],
+    theme: { floor: "#3b332e", floorAlt: "#342d29", crack: "#271f1b", wall: "#4e4036", wallTop: "#6b5747", wallSide: "#3d3129", light: "#ffb36b", fog: "#0b0907", accent: "#e0763a" },
+  },
+  {
+    n: 2,
+    name: "Mạch Đá Đỏ",
+    en: "The Red Veins",
+    intro: "Đá ở đây nóng như than hồng. Long Mạch bị xé toạc, rỉ ra thứ lửa đặc quánh.",
+    size: 54,
+    rooms: [10, 12],
+    packs: [1, 2],
+    eliteChance: 0.25,
+    eliteAffixes: 1,
+    pool: [["linhgom", 4], ["doitro", 3], ["ranhoa", 3], ["dongtuong", 2], ["phapsutro", 2]],
+    theme: { floor: "#3d2a26", floorAlt: "#35241f", crack: "#5a1d12", wall: "#5b3428", wallTop: "#7a4532", wallSide: "#45261d", light: "#ff8a4c", fog: "#0c0605", accent: "#ff5a2a" },
+  },
+  {
+    n: 3,
+    name: "Điện Long Mạch",
+    en: "The Sunken Vein Temple",
+    intro: "Ngôi điện cổ của người giữ mạch đất đã chìm xuống lòng núi. Trống đồng vẫn còn vọng.",
+    size: 56,
+    rooms: [11, 13],
+    packs: [1, 3],
+    eliteChance: 0.32,
+    eliteAffixes: 2,
+    pool: [["linhgom", 3], ["doitro", 2], ["ranhoa", 3], ["dongtuong", 3], ["phapsutro", 3]],
+    theme: { floor: "#2e3130", floorAlt: "#282b2a", crack: "#1c3a33", wall: "#3f4a45", wallTop: "#5a6a61", wallSide: "#2f3834", light: "#ffd08a", fog: "#060807", accent: "#3fd0a0" },
+  },
+  {
+    n: 4,
+    name: "Hang Ổ Xích Diệm",
+    en: "Lair of Xích Diệm",
+    intro: "Hơi nóng phả ra từ vực sâu. Xích Diệm — Hỏa Long sa đọa — đang chờ.",
+    size: 48,
+    rooms: [5, 6],
+    packs: [1, 1],
+    eliteChance: 0.5,
+    eliteAffixes: 2,
+    boss: true,
+    pool: [["linhgom", 3], ["ranhoa", 3], ["dongtuong", 2], ["phapsutro", 2]],
+    theme: { floor: "#3a2220", floorAlt: "#321c1a", crack: "#7a240f", wall: "#552520", wallTop: "#77352a", wallSide: "#3d1a16", light: "#ff7040", fog: "#0d0403", accent: "#ff3d1a" },
+  },
+];
+
+export const BOSS_FLOOR = FLOORS.length;
+export const floorDef = (n) => FLOORS[Math.max(1, Math.min(FLOORS.length, n)) - 1];

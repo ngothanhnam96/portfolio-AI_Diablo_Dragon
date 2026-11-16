@@ -1,0 +1,15 @@
+{
+  "name": "long-mach-tro-tan",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Long Mạch: Tro Tàn Rồng Lửa - an isometric action RPG in the browser: three heroes, four seeded dungeon floors, loot with random affixes and a fallen fire dragon with three phases.",
+  "type": "module",
+  "license": "BSL-1.0",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

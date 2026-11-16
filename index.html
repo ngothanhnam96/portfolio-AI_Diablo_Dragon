@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#120b08">
+  <meta name="description" content="Long Mạch: Tro Tàn Rồng Lửa — game nhập vai hành động góc nhìn isometric. Xuống bốn tầng hang dưới núi Long Mạch, hạ bầy quái, nhặt đồ và giải thoát rồng lửa Xích Diệm.">
+  <title>Long Mạch: Tro Tàn Rồng Lửa</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-screen="title">
+  <canvas id="view" aria-label="Màn chơi: hang động nhìn từ trên xuống" tabindex="0"></canvas>
+
+  <!-- In-game HUD -->
+  <div id="hud" class="hud">
+    <section class="hud-hero" aria-label="Anh hùng">
+      <div class="plate">
+        <span class="plate-portrait" id="hud-portrait" aria-hidden="true"></span>
+        <div class="plate-text"><b id="hud-name"></b><small id="hud-level"></small></div>
+        <span class="points" id="hud-points" hidden title="Điểm kỹ năng chưa dùng">＋</span>
+      </div>
+      <div class="bar hp" role="meter" aria-label="Sinh Lực" id="hp-bar"><i id="hp-fill"></i><em id="shield-fill"></em><span id="hp-text"></span></div>
+      <div class="bar res" role="meter" aria-label="Nội lực" id="res-bar"><i id="res-fill"></i><span id="res-text"></span></div>
+      <div class="buffs" id="buffs"></div>
+    </section>
+
+    <section class="hud-center">
+      <div class="floor-name" id="floor-name"></div>
+      <div class="boss-bar" id="boss-bar" hidden>
+        <b id="boss-name"></b><small id="boss-phase"></small>
+        <div class="bar boss"><i id="boss-fill"></i></div>
+      </div>
+    </section>
+
+    <section class="hud-map">
+      <canvas id="minimap" width="160" height="160" aria-hidden="true"></canvas>
+      <nav class="hud-buttons" aria-label="Bảng">
+        <button class="hbtn" data-act="inventory" title="Hành trang (I)" aria-label="Hành trang">🎒<kbd>I</kbd></button>
+        <button class="hbtn" data-act="skills" title="Kỹ năng (K)" aria-label="Kỹ năng">📜<kbd>K</kbd></button>
+        <button class="hbtn" data-act="town" title="Về làng (T)" aria-label="Về làng" id="town-btn">🏮<kbd>T</kbd></button>
+        <button class="hbtn" data-act="pause" title="Tạm dừng (Esc)" aria-label="Tạm dừng">⏸<kbd>Esc</kbd></button>
+      </nav>
+    </section>
+
+    <section class="hud-bottom">
+      <div class="skillbar" id="skillbar" aria-label="Thanh kỹ năng"></div>
+      <div class="xp" title="Kinh nghiệm"><i id="xp-fill"></i><span id="xp-text"></span></div>
+    </section>
+
+    <div class="prompt" id="prompt" hidden></div>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+    <div class="banner" id="banner" aria-live="assertive"></div>
+    <div class="vignette" id="vignette" aria-hidden="true"></div>
+
+    <!-- Phone controls -->
+    <div class="touch" id="touch" hidden>
+      <div class="stick" id="stick" aria-hidden="true"><i id="stick-knob"></i></div>
+      <div class="tbtns">
+        <button class="tbtn attack" data-touch="attack" aria-label="Đánh">⚔</button>
+        <button class="tbtn s1" data-touch="0" aria-label="Kỹ năng 1"></button>
+        <button class="tbtn s2" data-touch="1" aria-label="Kỹ năng 2"></button>
+        <button class="tbtn s3" data-touch="2" aria-label="Kỹ năng 3"></button>
+        <button class="tbtn s4" data-touch="3" aria-label="Kỹ năng 4"></button>
+        <button class="tbtn potion" data-touch="potion" aria-label="Uống thuốc">🧪<b id="touch-potions"></b></button>
+        <button class="tbtn use" data-touch="use" aria-label="Tương tác">✋</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panels (inventory, vendor, pause…) -->
+  <div class="overlay" id="overlay" hidden>
+    <div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title"></div>
+  </div>
+  <div class="tooltip" id="tooltip" hidden role="tooltip"></div>
+
+  <!-- Title and class selection -->
+  <main class="screen" id="screen"></main>
+
+  <noscript><p class="noscript">Trò chơi cần JavaScript.</p></noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

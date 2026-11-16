@@ -1,1 +1,86 @@
-# portfolio-AI_Diablo_Dragon
+# 🐉 Long Mạch: Tro Tàn Rồng Lửa
+
+An isometric action RPG you play in the browser. Xích Diệm, the fire dragon that guarded the
+land's dragon vein, has been swallowed by black ash. Pick a hero in the village of Làng Đá Ong,
+go down four generated floors under the mountain, fight packs of monsters and elites, collect
+loot with random properties, and free the dragon in a three-phase boss fight.
+
+Zero dependencies, no build step, no image files. The world, the heroes, every creature and
+the dragon are drawn in code on a canvas, the icons are SVG, and the sound is synthesised with
+WebAudio. The world, names and art are original; the game draws on Vietnamese myth (bronze-drum
+warriors, the magic crossbow, river dragons).
+
+## The heroes
+
+| Hero | Plays as | Skills |
+|------|----------|--------|
+| ⚔ Lạc Tướng, bronze sword warden | Melee. Builds Chí Khí by landing hits | Trảm Phong (wide arc), Lao Mình (leap strike), Trống Trận (war drum), Địa Chấn (stunning quake) |
+| 🥁 Pháp Sư Trống Đồng, drum mage | Caster. Linh Lực regenerates | Hỏa Phù (exploding talisman), Sấm Sét (chain lightning), Vòng Trống (knock-back ring), Lôi Trận (thunder field) |
+| 🏹 Xạ Thủ Nỏ Thần, crossbow keeper | Ranged. Fast-regenerating Thể Lực | Tên Xuyên (piercing bolt), Mưa Tên (five-bolt fan), Lùi Bước (backflip), Bẫy Chông (spike trap) |
+
+Skills unlock at levels 1, 2, 4 and 6. Every level gives a skill point, and each skill goes to
+rank 5.
+
+## Features
+
+- **Isometric 2.5D view:** depth-sorted walls, pillars and figures; walls in front of the hero
+  fade out; torchlight and darkness; fog of war; a minimap (M makes it bigger).
+- **Generated floors:** seeded rooms and corridors with stairs at the far end, pillars, torches,
+  rubble and chests. The tests check every tile can be reached on every floor.
+- **Monsters with their own AI:** clay soldiers, swarming ash bats, fire serpents that keep their
+  distance, bronze statues with a telegraphed slam, ash priests that summon wisps, and wisps
+  that explode. Elites carry one or two of five affixes.
+- **Xích Diệm, the dragon:** sleeps until you come close, then fights in three phases:
+  - bite, tail sweep and fire breath;
+  - fire wings, meteor rain and summoned wisps;
+  - a fire nova and an enraged tempo.
+  Every hit is telegraphed on the ground first, so it can be dodged.
+- **Loot:** four rarities (Thường, Tinh Xảo, Quý, Thần Khí), 14 affixes with slot rules, four
+  legendary powers, eight equipment slots, tooltips that compare with what you wear.
+- **The village:** the smithy sells gear and potions and buys your loot; the family chest keeps
+  items; the dragon-vein well takes you to any floor you have reached; the elder tells the story.
+- **Controls:**
+  - mouse: click to move or attack, hold to keep going, right click for a skill;
+  - keyboard: WASD to walk, 1–4 for skills, Q for a potion, E to interact, T to go home,
+    I and K for panels;
+  - phone: a virtual joystick and skill buttons.
+- **Saving:** automatic saves to localStorage; broken or edited saves are cleaned, not trusted.
+- **Demo mode:** `?demo` lets a bot play by itself, for a booth or a screen recording.
+
+## Run it
+
+```bash
+npm start    # http://127.0.0.1:5173
+npm test     # 62 tests, about 3 seconds, no dependencies
+```
+
+## What the tests prove
+
+- **Floors are always playable:** on four depths × 25 seeds every floor tile, every room and the
+  stairs can be reached, and the dragon's arena is reachable.
+- **Same seed, same game:** a run replayed with the same seed and inputs ends in the same state.
+- **Floor 1 can be cleared** by a fresh level-1 hero of each class on six seeds, by a bot that
+  never dodges or goes home.
+- **The dragon can be beaten** by a level-10 hero in rare gear of each class, going through
+  phase 2 then phase 3. Every pattern is telegraphed, and stepping out avoids it.
+- **Loot follows its rules:** 4,000 random items all pass the validator, which also catches
+  nine kinds of broken item.
+- **Combat formulas:** armour, fire resistance, crits, gear and level scaling.
+- **Saves:** they survive a round trip; junk saves are cleaned or rejected.
+- **Markup:** every icon and panel is well-formed, and a hostile hero name is escaped
+  everywhere.
+
+## Docs
+
+| | |
+|---|---|
+| [01-SPEC](docs/01-SPEC.md) | Goal, game loop, requirements |
+| [02-DESIGN](docs/02-DESIGN.md) | Architecture, generation, heroes, formulas, monsters, the dragon, loot, UX |
+| [03-TASKS](docs/03-TASKS.md) | What was built, what comes next |
+| [04-TESTING](docs/04-TESTING.md) | Test suites, balance measured with the bot, the browser check |
+| [05-DEPLOY](docs/05-DEPLOY.md) | GitHub Pages, URL options |
+| [Script.md](Script.md) | A script for presenting the game |
+
+## Licence
+
+Boost Software License 1.0 — see [LICENSE](LICENSE).

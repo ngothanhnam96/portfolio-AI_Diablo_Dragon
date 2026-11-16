@@ -1,0 +1,73 @@
+// SVG icons for the DOM panels: items by base, skills, class portraits, the logo.
+// Plain strings so the tests can check they are well-formed.
+
+import { rarityById } from "../core/loot.js";
+
+const svg = (body, size = 48, view = "0 0 48 48", extra = "") =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view}" width="${size}" height="${size}" aria-hidden="true"${extra}>${body}</svg>`;
+
+const ITEM_ART = {
+  kiem: `<path d="M24 4 L28 30 L20 30 Z" fill="#d9a441"/><path d="M24 6 L25.5 29 L22.5 29 Z" fill="#f6d98a"/><rect x="15" y="30" width="18" height="3" rx="1" fill="#e9c46a"/><rect x="22" y="33" width="4" height="9" fill="#5a3a1a"/><circle cx="24" cy="43" r="2.5" fill="#e9c46a"/>`,
+  riu: `<rect x="22" y="8" width="4" height="34" rx="1" fill="#5a3a1a"/><path d="M26 10 Q42 12 40 26 Q34 20 26 22 Z" fill="#b8bcc2"/><path d="M26 10 Q36 13 37 20" stroke="#e5e7ea" stroke-width="1.5" fill="none"/>`,
+  truong: `<rect x="22" y="12" width="4" height="32" rx="1" fill="#6b4a24"/><circle cx="24" cy="10" r="7" fill="#7fc8ff" opacity="0.5"/><circle cx="24" cy="10" r="4" fill="#cfeaff"/><path d="M17 16 Q24 20 31 16" stroke="#d9b44a" stroke-width="2" fill="none"/>`,
+  no: `<rect x="8" y="22" width="30" height="4" rx="1" fill="#6b4a24"/><path d="M34 8 Q26 24 34 40" stroke="#c9a24a" stroke-width="3" fill="none"/><path d="M34 8 L16 24 L34 40" stroke="#e9dcc0" stroke-width="1" fill="none"/><path d="M12 24 L4 24" stroke="#e9c46a" stroke-width="2"/>`,
+  mu: `<path d="M12 30 Q12 14 24 14 Q36 14 36 30 Z" fill="#b8873a"/><rect x="10" y="29" width="28" height="4" rx="1" fill="#7a2e1f"/><path d="M18 14 Q16 6 12 4 M24 14 Q24 5 24 2 M30 14 Q32 6 36 4" stroke="#e9c46a" stroke-width="2.4" fill="none"/>`,
+  giap: `<path d="M12 10 L20 8 Q24 12 28 8 L36 10 L38 38 L10 38 Z" fill="#a8772f"/><g stroke="#e9c46a" stroke-width="1" fill="none"><path d="M13 18 Q18 21 24 18 Q30 21 35 18"/><path d="M12 25 Q18 28 24 25 Q30 28 36 25"/><path d="M11 32 Q18 35 24 32 Q30 35 37 32"/></g>`,
+  aodan: `<path d="M12 10 L20 8 Q24 12 28 8 L36 10 L38 38 L10 38 Z" fill="#7a2e1f"/><path d="M24 12 L24 38" stroke="#e9c46a" stroke-width="1.5"/><circle cx="24" cy="20" r="3" fill="none" stroke="#e9c46a"/>`,
+  gang: `<path d="M14 40 L14 20 Q14 14 18 14 L18 10 Q21 8 22 11 L23 8 Q26 6 27 9 L28 9 Q31 8 31 12 L33 14 Q36 16 34 22 L32 40 Z" fill="#8a5a32"/><rect x="13" y="34" width="21" height="5" fill="#c9a24a"/>`,
+  giay: `<path d="M14 8 L24 8 L24 30 L38 34 Q40 40 34 40 L12 40 Z" fill="#7a5a32"/><path d="M14 16 L24 16 M14 24 L24 24" stroke="#c9a24a" stroke-width="1.5"/>`,
+  bua: `<path d="M14 6 Q24 18 34 6" stroke="#c9a24a" stroke-width="1.5" fill="none"/><circle cx="24" cy="28" r="11" fill="#3fbf8f"/><circle cx="24" cy="28" r="6" fill="none" stroke="#bfffe6" stroke-width="1.5"/><circle cx="21" cy="25" r="2" fill="#e8fff6"/>`,
+  nhan: `<circle cx="24" cy="28" r="11" fill="none" stroke="#d9a441" stroke-width="4"/><path d="M18 16 L24 8 L30 16 Z" fill="#e2421b"/>`,
+};
+
+export function itemIcon(item, size = 40) {
+  const art = ITEM_ART[item.base] ?? ITEM_ART.bua;
+  const color = rarityById(item.rarity)?.color ?? "#ccc";
+  const ring = item.rarity === "thuong" ? "" : `<rect x="1.5" y="1.5" width="45" height="45" rx="7" fill="none" stroke="${color}" stroke-width="2" opacity="0.8"/>`;
+  return svg(`${ring}${art}`, size);
+}
+
+const SKILL_ART = {
+  tramphong: `<path d="M8 34 Q24 6 40 34" stroke="#ffe2a0" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M12 36 Q24 16 36 36" stroke="#d9a441" stroke-width="2" fill="none"/>`,
+  laominh: `<path d="M6 40 L24 12 L42 40" stroke="#e9c46a" stroke-width="3" fill="none"/><path d="M24 8 L28 26 L20 26 Z" fill="#d9a441"/><circle cx="24" cy="40" r="6" fill="#a07a4a" opacity="0.7"/>`,
+  trongtran: `<ellipse cx="24" cy="26" rx="16" ry="12" fill="#8a6a2e"/><ellipse cx="24" cy="22" rx="16" ry="8" fill="#c9a24a"/><g fill="none" stroke="#6b4a24" stroke-width="1.2"><ellipse cx="24" cy="22" rx="11" ry="5.5"/><ellipse cx="24" cy="22" rx="5" ry="2.5"/></g><path d="M20 22 L24 17 L28 22" fill="#fff4c8"/>`,
+  diachan: `<path d="M4 34 L14 30 L20 36 L28 28 L34 34 L44 30" stroke="#e0c08a" stroke-width="3" fill="none"/><path d="M24 4 L24 22" stroke="#a07a4a" stroke-width="6" stroke-linecap="round"/><circle cx="12" cy="40" r="2.5" fill="#a07a4a"/><circle cx="36" cy="41" r="2" fill="#a07a4a"/>`,
+  hoaphu: `<rect x="14" y="8" width="18" height="30" rx="2" fill="#f2e6c8" transform="rotate(-12 24 24)"/><path d="M24 16 Q18 26 24 32 Q30 26 24 16 Z" fill="#e2421b"/><circle cx="24" cy="27" r="3" fill="#ffd24a"/>`,
+  samset: `<path d="M28 4 L14 26 L23 26 L18 44 L36 18 L26 18 Z" fill="#cfe6ff" stroke="#6f8cff" stroke-width="1.5"/>`,
+  vongtrong: `<g fill="none" stroke="#9fd0ff" stroke-width="2.5"><circle cx="24" cy="24" r="6"/><circle cx="24" cy="24" r="12" opacity="0.75"/><circle cx="24" cy="24" r="18" opacity="0.5"/></g><circle cx="24" cy="24" r="3" fill="#e9c46a"/>`,
+  loitran: `<path d="M8 14 Q16 4 24 10 Q32 2 40 12 Q46 18 38 20 L10 20 Q2 18 8 14 Z" fill="#5a6a8a"/><path d="M16 22 L12 32 L17 32 L14 42" stroke="#cfe6ff" stroke-width="2" fill="none"/><path d="M30 22 L26 30 L31 30 L28 40" stroke="#cfe6ff" stroke-width="2" fill="none"/>`,
+  tenxuyen: `<path d="M4 24 L40 24" stroke="#e9c46a" stroke-width="3"/><path d="M40 18 L46 24 L40 30 Z" fill="#d9a441"/><path d="M4 24 L10 18 M4 24 L10 30" stroke="#c9a24a" stroke-width="2"/><circle cx="18" cy="24" r="5" fill="none" stroke="#f2ede4"/><circle cx="30" cy="24" r="5" fill="none" stroke="#f2ede4"/>`,
+  muaten: `<g stroke="#e9c46a" stroke-width="2"><path d="M8 40 L40 8"/><path d="M8 40 L44 22"/><path d="M8 40 L26 4"/><path d="M8 40 L44 34"/><path d="M8 40 L14 4"/></g>`,
+  luibuoc: `<path d="M36 36 Q20 6 8 20" stroke="#cdd6c0" stroke-width="3" fill="none" stroke-dasharray="4 3"/><path d="M8 20 L6 11 L15 14 Z" fill="#cdd6c0"/><circle cx="36" cy="38" r="6" fill="#8f8a82" opacity="0.7"/>`,
+  baychong: `<g fill="#8aa05a"><path d="M8 40 L11 22 L14 40 Z"/><path d="M16 40 L20 14 L24 40 Z"/><path d="M26 40 L30 18 L34 40 Z"/><path d="M34 40 L38 24 L41 40 Z"/></g><rect x="4" y="39" width="40" height="4" fill="#5a4026"/>`,
+};
+
+export function skillIcon(id, size = 40) {
+  return svg(`<rect x="0" y="0" width="48" height="48" rx="8" fill="#1d1712"/>${SKILL_ART[id] ?? ""}`, size);
+}
+
+export const BASIC_ICONS = {
+  lactuong: ITEM_ART.kiem,
+  phapsu: `<circle cx="24" cy="24" r="9" fill="#6fc0ff" opacity="0.5"/><circle cx="24" cy="24" r="5" fill="#e6f6ff"/><path d="M6 24 L15 24" stroke="#6fc0ff" stroke-width="3"/>`,
+  xathu: `<path d="M6 24 L38 24" stroke="#e9c46a" stroke-width="3"/><path d="M38 19 L44 24 L38 29 Z" fill="#d9a441"/>`,
+};
+export const basicIcon = (cls, size = 40) => svg(`<rect x="0" y="0" width="48" height="48" rx="8" fill="#1d1712"/>${BASIC_ICONS[cls] ?? ""}`, size);
+
+const PORTRAITS = {
+  lactuong: `<rect width="96" height="96" rx="14" fill="#2a1a12"/><circle cx="48" cy="100" r="40" fill="#b8873a"/><circle cx="48" cy="52" r="18" fill="#d9a774"/><rect x="30" y="36" width="36" height="6" fill="#7a2e1f"/><g stroke="#e9c46a" stroke-width="4" fill="none" stroke-linecap="round"><path d="M36 36 Q30 18 22 10"/><path d="M42 36 Q40 14 36 4"/><path d="M48 36 Q48 14 48 2"/><path d="M54 36 Q56 14 60 4"/><path d="M60 36 Q66 18 74 10"/></g><circle cx="55" cy="52" r="2.5" fill="#1b1410"/><circle cx="48" cy="84" r="8" fill="none" stroke="#e9c46a" stroke-width="2"/>`,
+  phapsu: `<rect width="96" height="96" rx="14" fill="#151a2e"/><ellipse cx="22" cy="66" rx="16" ry="20" fill="#8a6a2e"/><g fill="none" stroke="#e7c76a" stroke-width="1.5"><ellipse cx="22" cy="66" rx="11" ry="14"/><ellipse cx="22" cy="66" rx="5" ry="7"/></g><path d="M20 100 L30 46 L66 46 L76 100 Z" fill="#2f3f73"/><path d="M30 52 Q48 10 66 52 Z" fill="#1c2547"/><circle cx="48" cy="54" r="13" fill="#d6a37a"/><circle cx="53" cy="54" r="2.2" fill="#1b1410"/><rect x="74" y="20" width="4" height="76" fill="#6b4a24"/><circle cx="76" cy="18" r="10" fill="#7fc8ff" opacity="0.5"/><circle cx="76" cy="18" r="5" fill="#e6f6ff"/>`,
+  xathu: `<rect width="96" height="96" rx="14" fill="#13200f"/><circle cx="48" cy="100" r="38" fill="#3f6b3a"/><circle cx="48" cy="54" r="16" fill="#d4a070"/><circle cx="40" cy="38" r="8" fill="#2b2118"/><rect x="32" y="40" width="32" height="4" fill="#c9a24a"/><circle cx="54" cy="54" r="2.4" fill="#1b1410"/><rect x="40" y="74" width="46" height="6" rx="2" fill="#6b4a24"/><path d="M80 58 Q70 77 80 96" stroke="#c9a24a" stroke-width="4" fill="none"/>`,
+};
+export const portrait = (cls, size = 96) => svg(PORTRAITS[cls] ?? "", size, "0 0 96 96");
+
+export const LOGO = svg(
+  `<defs><linearGradient id="lg-fire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset="0.5" stop-color="#ff8a3a"/><stop offset="1" stop-color="#9a1a0a"/></linearGradient></defs>`
+  + `<path d="M60 8 C 92 14 108 44 96 70 C 88 88 64 96 48 86 C 66 84 78 70 72 54 C 66 40 48 40 44 54 C 40 66 50 72 58 70 C 44 80 26 70 28 52 C 30 30 50 22 60 8 Z" fill="url(#lg-fire)"/>`
+  + `<circle cx="76" cy="30" r="3" fill="#fff4c8"/><path d="M82 20 Q96 6 108 10" stroke="#e9c46a" stroke-width="3" fill="none"/>`,
+  120, "0 0 120 100", ' class="logo"',
+);
+
+export const FAVICON = svg(
+  `<rect width="64" height="64" rx="14" fill="#1a0f0b"/><path d="M34 8 C 52 12 60 30 54 44 C 50 54 36 58 26 52 C 36 50 42 42 40 34 C 37 26 27 26 25 34 C 23 41 29 44 33 43 C 25 49 14 44 15 33 C 16 20 28 16 34 8 Z" fill="#ff7a2a"/>`,
+  64, "0 0 64 64",
+);
