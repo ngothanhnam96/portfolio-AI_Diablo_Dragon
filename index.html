@@ -18,7 +18,7 @@
       <div class="plate">
         <span class="plate-portrait" id="hud-portrait" aria-hidden="true"></span>
         <div class="plate-text"><b id="hud-name"></b><small id="hud-level"></small></div>
-        <span class="points" id="hud-points" hidden title="Điểm kỹ năng chưa dùng">＋</span>
+        <span class="points" id="hud-points" hidden title="Điểm kỹ năng chưa dùng"><span data-icon="plus" data-size="16"></span></span>
       </div>
       <div class="bar hp" role="meter" aria-label="Sinh Lực" id="hp-bar"><i id="hp-fill"></i><em id="shield-fill"></em><span id="hp-text"></span></div>
       <div class="bar res" role="meter" aria-label="Nội lực" id="res-bar"><i id="res-fill"></i><span id="res-text"></span></div>
@@ -36,10 +36,10 @@
     <section class="hud-map">
       <canvas id="minimap" width="160" height="160" aria-hidden="true"></canvas>
       <nav class="hud-buttons" aria-label="Bảng">
-        <button class="hbtn" data-act="inventory" title="Hành trang (I)" aria-label="Hành trang">🎒<kbd>I</kbd></button>
-        <button class="hbtn" data-act="skills" title="Kỹ năng (K)" aria-label="Kỹ năng">📜<kbd>K</kbd></button>
-        <button class="hbtn" data-act="town" title="Về làng (T)" aria-label="Về làng" id="town-btn">🏮<kbd>T</kbd></button>
-        <button class="hbtn" data-act="pause" title="Tạm dừng (Esc)" aria-label="Tạm dừng">⏸<kbd>Esc</kbd></button>
+        <button class="hbtn" data-act="inventory" title="Hành trang (I)" aria-label="Hành trang"><span data-icon="backpack" data-size="18"></span><kbd>I</kbd></button>
+        <button class="hbtn" data-act="skills" title="Kỹ năng (K)" aria-label="Kỹ năng"><span data-icon="scroll" data-size="18"></span><kbd>K</kbd></button>
+        <button class="hbtn" data-act="town" title="Về làng (T)" aria-label="Về làng" id="town-btn"><span data-icon="home" data-size="18"></span><kbd>T</kbd></button>
+        <button class="hbtn" data-act="pause" title="Tạm dừng (Esc)" aria-label="Tạm dừng"><span data-icon="pause" data-size="18"></span><kbd>Esc</kbd></button>
       </nav>
     </section>
 
@@ -57,13 +57,13 @@
     <div class="touch" id="touch" hidden>
       <div class="stick" id="stick" aria-hidden="true"><i id="stick-knob"></i></div>
       <div class="tbtns">
-        <button class="tbtn attack" data-touch="attack" aria-label="Đánh">⚔</button>
+        <button class="tbtn attack" data-touch="attack" aria-label="Đánh"><span data-icon="swords" data-size="32"></span></button>
         <button class="tbtn s1" data-touch="0" aria-label="Kỹ năng 1"></button>
         <button class="tbtn s2" data-touch="1" aria-label="Kỹ năng 2"></button>
         <button class="tbtn s3" data-touch="2" aria-label="Kỹ năng 3"></button>
         <button class="tbtn s4" data-touch="3" aria-label="Kỹ năng 4"></button>
-        <button class="tbtn potion" data-touch="potion" aria-label="Uống thuốc">🧪<b id="touch-potions"></b></button>
-        <button class="tbtn use" data-touch="use" aria-label="Tương tác">✋</button>
+        <button class="tbtn potion" data-touch="potion" aria-label="Uống thuốc"><span data-icon="potion" data-size="20"></span><b id="touch-potions"></b></button>
+        <button class="tbtn use" data-touch="use" aria-label="Tương tác"><span data-icon="hand" data-size="20"></span></button>
       </div>
     </div>
   </div>

@@ -8,9 +8,9 @@ import { affixText, baseById, EQUIP_SLOTS, powerById, rarityById, SLOT_NAMES, WE
 import { armorReduction, dps } from "../core/stats.js";
 import { esc, fmtInt, fmtTime } from "../core/text.js";
 import { INVENTORY_SIZE, potionPrice, STASH_SIZE } from "../core/world.js";
-import { basicIcon, itemIcon, portrait, skillIcon } from "./icons.js";
+import { basicIcon, itemIcon, line, portrait, skillIcon } from "./icons.js";
 
-const head = (title, sub = "") => `<header class="panel-head"><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ""}<button class="x" data-act="close" aria-label="Đóng">✕</button></header>`;
+const head = (title, sub = "") => `<header class="panel-head"><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ""}<button class="x" data-act="close" aria-label="Đóng">${line("close", 18)}</button></header>`;
 
 export function itemTooltip(item, hero, { price = null, sell = false } = {}) {
   if (!item) return "";
@@ -86,7 +86,7 @@ export function inventoryPanel(state) {
     </section>
     <section class="stats" aria-label="Chỉ số">
       <dl>${statLines(h).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
-      <p class="gold">💰 ${fmtInt(h.gold)} vàng · 🧪 ${h.potions} bình thuốc</p>
+      <p class="gold">${line("coins")}${fmtInt(h.gold)} vàng · ${line("potion")}${h.potions} bình thuốc</p>
       <label class="check"><input type="checkbox" data-act="pickupCommon" ${state.options.pickupCommon ? "checked" : ""}> Tự nhặt đồ Thường</label>
     </section>
     <section class="bag-wrap" aria-label="Túi đồ">
@@ -113,7 +113,7 @@ export function skillsPanel(state) {
       </div>
       <div class="sk-acts">
         <button class="btn small" data-act="rankUp" data-slot="${slot}" ${canUp ? "" : "disabled"} aria-label="Nâng ${esc(sk.name)}">＋</button>
-        <button class="btn small ${h.rmb === slot ? "on" : ""}" data-act="bindRmb" data-slot="${slot}" aria-pressed="${h.rmb === slot}" title="Gán vào chuột phải">🖱️ phải</button>
+        <button class="btn small ${h.rmb === slot ? "on" : ""}" data-act="bindRmb" data-slot="${slot}" aria-pressed="${h.rmb === slot}" title="Gán vào chuột phải">${line("mouse", 14)}Chuột phải</button>
       </div>
     </li>`;
   }).join("");
@@ -129,9 +129,9 @@ export function vendorPanel(state) {
   return `${head("Lò Rèn Bà Lụa", "Nhấn món của lò để mua · nhấn món trong túi để bán")}
   <div class="shop">
     <section><h3>Hàng của lò</h3><div class="bag shop-grid">${cells || '<p class="muted">Bán hết rồi. Ghé lại sau chuyến đi.</p>'}</div>
-      <button class="btn" data-act="buyPotion" ${h.gold >= potionPrice(state) ? "" : "disabled"}>🧪 Bình Thuốc Nam — ${potionPrice(state)} vàng</button>
+      <button class="btn" data-act="buyPotion" ${h.gold >= potionPrice(state) ? "" : "disabled"}>${line("potion")}Bình Thuốc Nam — ${potionPrice(state)} vàng</button>
     </section>
-    <section><h3>Túi của bạn · 💰 ${fmtInt(h.gold)} vàng</h3>${bagGrid(h.inventory, INVENTORY_SIZE, "sell")}
+    <section><h3>Túi của bạn · ${fmtInt(h.gold)} vàng</h3>${bagGrid(h.inventory, INVENTORY_SIZE, "sell")}
       <button class="btn small" data-act="sellCommon">Bán hết đồ Thường</button>
     </section>
   </div>`;
@@ -196,10 +196,10 @@ export function helpPanel() {
 export function pausePanel(settings) {
   return `${head("Tạm Dừng")}
   <div class="menu-list">
-    <button class="btn wide" data-act="resume">▶ Chơi tiếp</button>
-    <button class="btn wide" data-act="help">⌨ Điều khiển</button>
-    <button class="btn wide" data-act="save">💾 Lưu ngay</button>
-    <button class="btn wide ghost" data-act="quit">⏏ Lưu và về màn hình chính</button>
+    <button class="btn wide" data-act="resume">${line("play")}Chơi tiếp</button>
+    <button class="btn wide" data-act="help">${line("keyboard")}Điều khiển</button>
+    <button class="btn wide" data-act="save">${line("save")}Lưu ngay</button>
+    <button class="btn wide ghost" data-act="quit">${line("logout")}Lưu và về màn hình chính</button>
   </div>
   ${settingsForm(settings)}`;
 }
@@ -251,9 +251,9 @@ export function titleScreen(saveInfo) {
     <h1>Long Mạch<span>Tro Tàn Rồng Lửa</span></h1>
     <p class="lede">Rồng lửa Xích Diệm, kẻ giữ mạch đất, đã bị tro đen nuốt chửng. Xuống bốn tầng hang sâu dưới núi Long Mạch, hạ bầy quái và giải thoát con rồng.</p>
     <div class="menu-list">
-      ${saveInfo ? `<button class="btn wide primary" data-act="continue" autofocus>▶ Chơi tiếp <small>${esc(saveInfo)}</small></button>` : ""}
-      <button class="btn wide ${saveInfo ? "" : "primary"}" data-act="newGame" ${saveInfo ? "" : "autofocus"}>⚔ Hành trình mới</button>
-      <button class="btn wide ghost" data-act="help">⌨ Điều khiển</button>
+      ${saveInfo ? `<button class="btn wide primary" data-act="continue" autofocus><span class="btn-label">${line("play")}Chơi tiếp</span><small>${esc(saveInfo)}</small></button>` : ""}
+      <button class="btn wide ${saveInfo ? "" : "primary"}" data-act="newGame" ${saveInfo ? "" : "autofocus"}>${line("swords")}Hành trình mới</button>
+      <button class="btn wide ghost" data-act="help">${line("keyboard")}Điều khiển</button>
     </div>
   </div>`;
 }
@@ -272,8 +272,8 @@ export function classSelect(chosen = "lactuong", name = "") {
     <div class="classes">${cards}</div>
     <label class="name-field">Tên anh hùng <input type="text" name="heroName" maxlength="16" value="${esc(name)}" placeholder="${esc(CLASSES[chosen].name)}" autocomplete="off"></label>
     <div class="row">
-      <button class="btn ghost" data-act="back">← Quay lại</button>
-      <button class="btn primary" data-act="start">Xuống núi ⚔</button>
+      <button class="btn ghost" data-act="back">${line("back")}Quay lại</button>
+      <button class="btn primary" data-act="start">${line("swords")}Xuống núi</button>
     </div>
   </div>`;
 }

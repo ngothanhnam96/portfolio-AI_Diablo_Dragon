@@ -15,7 +15,7 @@ import {
 } from "./core/world.js";
 import { setAmbience, setVolume, sfx, unlockAudio } from "./ui/audio.js";
 import { createFx, fxFromEvents, tickFx } from "./ui/fx.js";
-import { basicIcon, FAVICON, LOGO, portrait, skillIcon } from "./ui/icons.js";
+import { basicIcon, FAVICON, LOGO, line, mountIcons, portrait, skillIcon } from "./ui/icons.js";
 import { camFor, screenDirToWorld, toWorld } from "./ui/iso.js";
 import {
   classSelect, deathPanel, elderPanel, helpPanel, inventoryPanel, itemTooltip, pausePanel, saveSummary,
@@ -24,6 +24,8 @@ import {
 import { createRenderer } from "./ui/render.js";
 import { MONSTER_HEIGHT } from "./ui/sprites.js";
 import { load, loadSettings, remove, save } from "./ui/storage.js";
+
+mountIcons();
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -332,12 +334,12 @@ $("overlay").addEventListener("pointerdown", (ev) => { if (ev.target === $("over
 function buildSkillbar() {
   const h = state.hero;
   const cls = CLASSES[h.classId];
-  const slots = [`<div class="sk basic" title="${esc(cls.basic.name)} (chuột trái)">${basicIcon(h.classId, 40)}<kbd>🖱️</kbd></div>`];
+  const slots = [`<div class="sk basic" title="${esc(cls.basic.name)} (chuột trái)">${basicIcon(h.classId, 40)}<kbd>${line("mouse", 10)}</kbd></div>`];
   cls.skills.forEach((sk, k) => {
     slots.push(`<button class="sk" data-act="cast" data-slot="${k}" id="sk-${k}" title="${esc(sk.name)} — ${esc(sk.desc)}" aria-label="${esc(sk.name)}">
-      ${skillIcon(sk.id, 40)}<i class="cd"></i><kbd>${k + 1}${h.rmb === k ? " 🖱️" : ""}</kbd><small class="cost"></small></button>`);
+      ${skillIcon(sk.id, 40)}<i class="cd"></i><kbd>${k + 1}${h.rmb === k ? line("mouse", 10) : ""}</kbd><small class="cost"></small></button>`);
   });
-  slots.push(`<div class="sk potion" title="Bình Thuốc Nam (Q)"><span>🧪</span><kbd>Q</kbd><b id="potion-count"></b><i class="cd" id="potion-cd"></i></div>`);
+  slots.push(`<div class="sk potion" title="Bình Thuốc Nam (Q)"><span>${line("potion", 22)}</span><kbd>Q</kbd><b id="potion-count"></b><i class="cd" id="potion-cd"></i></div>`);
   $("skillbar").innerHTML = slots.join("");
   document.querySelectorAll(".tbtn[data-touch]").forEach((b) => {
     const k = Number(b.dataset.touch);
@@ -394,7 +396,7 @@ function updateHud() {
   const prompt = $("prompt");
   if (near && near.kind !== "drop") {
     prompt.hidden = false;
-    prompt.textContent = `${isTouch ? "✋" : "E"} · ${promptText(near)}`;
+    prompt.innerHTML = `${isTouch ? line("hand", 14) : "E"} · ${esc(promptText(near))}`;
   } else prompt.hidden = true;
 }
 
@@ -458,13 +460,13 @@ function handleEvents(events) {
         else if (e.rarity === "quy" || e.rarity === "than") { sfx.rare(); toast(`Nhặt được: ${e.name}`, e.rarity); }
         else sfx.item();
         break;
-      case "drop": if (e.rarity === "than") toast("Một món Thần Khí rơi ra!", "than"); break;
+      case "drop": if (e.rarity === "than") toast("Một món Thần Khí rơi ra", "than"); break;
       case "potion": sfx.potion(); break;
       case "nope": sfx.nope(); if (e.why === "resource") toast(`Không đủ ${CLASSES[state.hero.classId].resource.name}`, "bad"); break;
       case "full": toast("Túi đầy — về làng bán bớt", "bad"); break;
       case "level":
         sfx.level();
-        banner(`Lên cấp ${e.level}!`, "Nhấn K để dùng điểm kỹ năng");
+        banner(`Lên cấp ${e.level}`, "Nhấn K để dùng điểm kỹ năng");
         if (SKILL_LEVELS.includes(e.level)) toast(`Mở kỹ năng mới: ${CLASSES[state.hero.classId].skills[SKILL_LEVELS.indexOf(e.level)].name}`, "good");
         break;
       case "floor": onArrive(); persist(); break;
@@ -474,7 +476,7 @@ function handleEvents(events) {
       case "bossWake": sfx.roar(); banner(`${e.name}`, e.title); break;
       case "phase": sfx.roar(); banner(e.name, e.phase === 2 ? "Rồng giương cánh lửa — coi chừng mưa thiên thạch!" : "Rồng nổi cơn thịnh nộ!"); break;
       case "bossCast": if (e.pattern === "breath") sfx.fire(); break;
-      case "shield": toast("Thần Chung bảo hộ!", "good"); break;
+      case "shield": toast("Thần Chung bảo hộ", "good"); break;
       case "immune": break;
       case "death":
         sfx.death();
