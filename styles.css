@@ -76,7 +76,10 @@ body[data-screen="title"] .hud { display: none; }
 .btn.wide small { display: block; flex-basis: 100%; font-size: 0.78rem; color: #ffe2c0; opacity: 0.85; font-weight: 400; }
 .btn.small { padding: 4px 8px; font-size: 0.85rem; gap: 4px; }
 .btn.on { border-color: var(--ember); color: #ffd0a8; }
-.btn:focus-visible, .slot:focus-visible, .class-card:focus-visible, .floor-btn:focus-visible, .hbtn:focus-visible, .sk:focus-visible, .x:focus-visible, .name-field input:focus-visible { outline: 2px solid #ffe2a0; outline-offset: 2px; }
+/* .tbtn (the touch attack/skill/potion ring) was the one interactive class
+   missing from this list. They are real <button>s, so a tablet with a keyboard
+   or switch control tabs through them with no indicator. */
+.btn:focus-visible, .slot:focus-visible, .class-card:focus-visible, .floor-btn:focus-visible, .hbtn:focus-visible, .sk:focus-visible, .x:focus-visible, .tbtn:focus-visible, .name-field input:focus-visible { outline: 2px solid #ffe2a0; outline-offset: 2px; }
 
 .classes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
 .class-card { appearance: none; display: grid; justify-items: center; gap: 6px; text-align: center; padding: 16px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; transition: transform 0.16s var(--ease), border-color 0.16s var(--ease); }
@@ -96,7 +99,26 @@ body[data-screen="title"] .hud { display: none; }
 .hud > * { pointer-events: auto; }
 .hud .toasts, .hud .banner, .hud .vignette, .hud .prompt, .hud-center { pointer-events: none; }
 .hud-hero { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; width: min(300px, 46vw); display: grid; gap: 6px; }
-.plate { display: flex; align-items: center; gap: 8px; }
+/* render.js paints a full-screen flash over the world — 45% of #ffcf7a when a
+   boss lands, filled straight onto the canvas. The HUD is DOM at z-index 5, so
+   it sits above that flash with nothing between. The class was called
+   .plate-text but carried only `text-shadow: 0 1px 2px #000`, and measured
+   against the flash the small --muted line fell to 2.38:1 while the gold name
+   scraped 4.60:1.
+
+   The game already has a surface for exactly this: --panel, which .prompt uses.
+   Reusing it costs nothing visually against the dark world (the terrain runs
+   #060807 to #3d1a16, so a 0.94 panel is near-invisible there) and takes the
+   muted line to 7.42:1 and the name to 14.34:1 when the screen goes bright. */
+.plate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
 .plate-portrait svg { display: block; border-radius: 10px; border: 1px solid var(--line-strong); }
 .plate-text { display: grid; text-shadow: 0 1px 2px #000; }
 .plate-text b { font-family: var(--serif); font-size: 1.05rem; color: #ffe2a0; }
@@ -112,7 +134,8 @@ body[data-screen="title"] .hud { display: none; }
 .buff { font-size: 0.72rem; padding: 2px 6px; border-radius: 6px; background: rgba(217, 164, 65, 0.25); border: 1px solid var(--line-strong); }
 
 .hud-center { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; width: min(520px, 44vw); }
-.floor-name { font-family: var(--serif); color: #ffe2a0; font-size: 1rem; letter-spacing: 0.06em; text-shadow: 0 1px 3px #000; text-align: center; }
+/* Same flash, same problem: this sits unplated in the middle of the top edge. */
+.floor-name { font-family: var(--serif); color: #ffe2a0; font-size: 1rem; letter-spacing: 0.06em; text-shadow: 0 1px 3px #000; text-align: center; padding: 3px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
 .boss-bar { width: 100%; text-align: center; text-shadow: 0 1px 3px #000; }
 .boss-bar b { font-family: var(--serif); color: #ffb36b; font-size: 1.05rem; }
 .boss-bar small { display: block; color: var(--muted); font-size: 0.76rem; margin-bottom: 4px; }
