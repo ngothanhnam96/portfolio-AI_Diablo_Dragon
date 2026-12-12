@@ -831,5 +831,6 @@ if (DEBUG) {
       cam.snap = true;
     },
     potionPrice: () => potionPrice(state),
+    panel: (name) => openPanel(name),
   };
 }

@@ -128,3 +128,7 @@ within 9.5 tiles.
   motion is on.
 - **Telegraphs:** a boss cone now charges from its root outwards with a bright front edge and a
   dashed rim; circles get a pulsing inner ring. They are still red or blue by attack type.
+
+## Second pass
+
+- **Victory and death cards** (`src/ui/embers.js`): golden embers rise behind the victory card, whose title glows and whose summary rows appear one after another; slow grey ash settles behind the death card. Both are seeded, so a given run always looks the same, and reduced motion hides them.

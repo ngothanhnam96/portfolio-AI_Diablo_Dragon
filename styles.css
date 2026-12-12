@@ -245,6 +245,22 @@ body.bigmap #minimap { width: min(420px, 60vw); height: min(420px, 60vw); }
 .settings label { display: flex; gap: 10px; align-items: center; justify-content: space-between; font-size: 0.9rem; }
 .settings input[type=range] { flex: 1; max-width: 240px; accent-color: var(--ember); }
 .settings select { background: #140d09; border: 1px solid var(--line-strong); border-radius: 8px; padding: 5px 8px; }
+.big-card { position: relative; }
+.big-card > :not(.embers) { position: relative; z-index: 1; }
+.big-card.victory h2 { text-shadow: 0 0 22px rgba(255, 190, 90, .55); }
+.big-card.victory .summary dd, .big-card.victory .summary dt { animation: row-in .4s ease-out backwards; }
+.big-card.victory .summary dt:nth-of-type(1), .big-card.victory .summary dd:nth-of-type(1) { animation-delay: .5s; }
+.big-card.victory .summary dt:nth-of-type(2), .big-card.victory .summary dd:nth-of-type(2) { animation-delay: .65s; }
+.big-card.victory .summary dt:nth-of-type(3), .big-card.victory .summary dd:nth-of-type(3) { animation-delay: .8s; }
+.big-card.victory .summary dt:nth-of-type(4), .big-card.victory .summary dd:nth-of-type(4) { animation-delay: .95s; }
+@keyframes row-in { from { transform: translateY(6px); opacity: 0; } }
+/* Embers rise behind the victory card; ash settles behind the death card. */
+.embers { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; border-radius: inherit; }
+.embers i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: var(--c); opacity: 0; box-shadow: 0 0 6px 1px var(--c); animation: ember-rise var(--t) var(--d) ease-out infinite; }
+.embers.ember i { bottom: -8px; }
+.embers.ash i { top: -8px; box-shadow: none; animation-name: ash-fall; }
+@keyframes ember-rise { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translate(var(--w), -380px); opacity: 0; } }
+@keyframes ash-fall { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: .55; } 100% { transform: translate(var(--w), 360px); opacity: 0; } }
 .big-card h2 { font-family: var(--serif); font-size: 2.2rem; color: #ffe2a0; margin-bottom: 10px; }
 .big-card.death h2 { color: #ff8a6a; }
 .big-card p { line-height: 1.6; }

@@ -8,6 +8,7 @@ import { affixText, baseById, EQUIP_SLOTS, powerById, rarityById, SLOT_NAMES, WE
 import { armorReduction, dps } from "../core/stats.js";
 import { esc, fmtInt, fmtTime } from "../core/text.js";
 import { INVENTORY_SIZE, potionPrice, STASH_SIZE } from "../core/world.js";
+import { emberHtml } from "./embers.js";
 import { basicIcon, itemIcon, line, portrait, skillIcon } from "./icons.js";
 
 const head = (title, sub = "") => `<header class="panel-head"><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ""}<button class="x" data-act="close" aria-label="Đóng">${line("close", 18)}</button></header>`;
@@ -222,6 +223,7 @@ export function settingsForm(s) {
 
 export function deathPanel(state, lost) {
   return `<div class="big-card death">
+    ${emberHtml(state.hero.level * 7 + state.floor, 22, "ash")}
     <h2>Ngã Xuống</h2>
     <p>${esc(state.hero.name)} gục ngã ở ${esc(FLOORS[state.floor - 1]?.name ?? "làng")}.</p>
     <p class="muted">Người làng khiêng bạn về. Mất ${fmtInt(lost)} vàng.</p>
@@ -232,6 +234,7 @@ export function deathPanel(state, lost) {
 export function victoryPanel(state) {
   const r = state.record;
   return `<div class="big-card victory">
+    ${emberHtml(r.kills | 0, 34, "ember")}
     <h2>Long Mạch Đã Thông</h2>
     <p>Xích Diệm gục xuống. Tro đen tan khỏi vảy, và con rồng già nhắm mắt yên bình trong lòng núi.</p>
     <dl class="summary">
