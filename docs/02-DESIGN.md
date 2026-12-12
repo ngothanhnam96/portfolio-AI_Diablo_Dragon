@@ -119,3 +119,12 @@ within 9.5 tiles.
 - Tooltips compare an item with what is worn. Keyboard focus shows the same tooltip.
 - Phones: a joystick on the left. On the right: attack (aims at the nearest visible monster),
   four skills, potion and use buttons. Lower resolution and fewer particles.
+
+## Visual polish pass
+
+- **Title scene (`src/ui/titlescene.js`):** the title and class-select screens sit on a drawn
+  mountain: three ridges, a pulsing lava vein, a dull red moon and rising embers. It is a
+  separate canvas that runs only on those screens, and paints one still frame when reduced
+  motion is on.
+- **Telegraphs:** a boss cone now charges from its root outwards with a bright front edge and a
+  dashed rim; circles get a pulsing inner ring. They are still red or blue by attack type.

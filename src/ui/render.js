@@ -156,17 +156,42 @@ export function createRenderer(canvas, mini) {
     for (const g of state.telegraphs) {
       const k = 1 - Math.max(0, g.t) / g.dur;
       const warn = g.look === "breath" || g.look === "meteor" || g.look === "nova" ? "255,90,40" : g.look === "lightning" ? "150,190,255" : "255,60,50";
-      if (g.shape === "cone") groundCone(g.x, g.y, g.angle, g.range, g.arc);
-      else groundCircle(g.x, g.y, g.r);
-      ctx.fillStyle = `rgba(${warn},${0.1 + 0.25 * k})`;
-      ctx.fill();
-      ctx.strokeStyle = `rgba(${warn},0.85)`;
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      const pulse = 0.5 + 0.5 * Math.sin(t * 14);
+      if (g.shape === "cone") {
+        // A cone that charges from its tip outwards: dim at the root, a bright front edge that
+        // sweeps to the rim as the strike gets closer.
+        groundCone(g.x, g.y, g.angle, g.range, g.arc);
+        const o = toScreen(g.x, g.y, cam);
+        const far = toScreen(g.x + Math.cos(g.angle) * g.range, g.y + Math.sin(g.angle) * g.range, cam);
+        const reach = Math.hypot(far.x - o.x, far.y - o.y) || 1;
+        const grad = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, reach);
+        grad.addColorStop(0, `rgba(${warn},${0.05 + 0.1 * k})`);
+        grad.addColorStop(Math.max(0.02, k * 0.95), `rgba(${warn},${0.18 + 0.3 * k})`);
+        grad.addColorStop(Math.min(1, k * 0.95 + 0.04), `rgba(${warn},${0.1 + 0.08 * k})`);
+        grad.addColorStop(1, `rgba(${warn},${0.08 + 0.1 * k})`);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(${warn},${0.6 + 0.3 * pulse * k})`;
+        ctx.lineWidth = 1.5 + 1.5 * k;
+        ctx.setLineDash([10, 7]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        groundCircle(g.x, g.y, g.r);
+        ctx.fillStyle = `rgba(${warn},${0.1 + 0.25 * k})`;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(${warn},0.85)`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
       if (g.shape === "circle") {
         groundCircle(g.x, g.y, g.r * k);
         ctx.fillStyle = `rgba(${warn},0.25)`;
         ctx.fill();
+        groundCircle(g.x, g.y, g.r * k);
+        ctx.strokeStyle = `rgba(255,235,200,${0.3 + 0.4 * pulse * k})`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
       }
       if (g.look === "meteor" && g.t < 0.6) {
         const s = toScreen(g.x, g.y, cam);
