@@ -23,6 +23,7 @@ import {
 } from "./ui/panels.js";
 import { createRenderer } from "./ui/render.js";
 import { MONSTER_HEIGHT } from "./ui/sprites.js";
+import { startTitleScene } from "./ui/titlescene.js";
 import { load, loadSettings, remove, save } from "./ui/storage.js";
 
 mountIcons();
@@ -77,7 +78,18 @@ function savedGame() {
   return sanitize(load("save"));
 }
 
+let stopScene = null;
+function showScene() {
+  if (stopScene) return;
+  stopScene = startTitleScene($("scene"), { reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches });
+}
+function hideScene() {
+  if (stopScene) stopScene();
+  stopScene = null;
+}
+
 function showTitle() {
+  showScene();
   screen = "title";
   document.body.dataset.screen = "title";
   closePanel();
@@ -94,6 +106,7 @@ function showClassSelect() {
 }
 
 function startGame(newState) {
+  hideScene();
   state = newState;
   screen = "game";
   document.body.dataset.screen = "game";
