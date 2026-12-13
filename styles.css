@@ -201,6 +201,7 @@ body.bigmap #minimap { width: min(420px, 60vw); height: min(420px, 60vw); }
 .inv { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 14px 20px; }
 .equip { display: grid; justify-items: center; gap: 10px; }
 .paper svg { border-radius: 14px; }
+.doll { display: block; width: 168px; height: 154px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.1); background: radial-gradient(ellipse at 50% 78%, #4a3524, #171210 72%); }
 .eq-grid { display: grid; grid-template-columns: repeat(4, 52px); gap: 6px; }
 .stats dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; font-size: 0.9rem; }
 .stats dt { color: var(--muted); }

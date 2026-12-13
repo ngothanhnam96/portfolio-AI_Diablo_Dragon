@@ -132,3 +132,7 @@ within 9.5 tiles.
 ## Second pass
 
 - **Victory and death cards** (`src/ui/embers.js`): golden embers rise behind the victory card, whose title glows and whose summary rows appear one after another; slow grey ash settles behind the death card. Both are seeded, so a given run always looks the same, and reduced motion hides them.
+
+## The hero wears the gear
+
+The figure is drawn from the equipment, not only the class (`src/ui/look.js`): the helmet, chest armour, gloves, boots, amulet and weapon each appear on it, and come off with it. The base item sets the shape (scale armour or quilted cloth, sword or axe) and the rarity sets the material: leather and iron, blue steel, gold, then dragon red with a cloak on Thần Khí armour. The inventory shows the dressed hero larger. Rings are too small to draw, and item level alone does not change the look.

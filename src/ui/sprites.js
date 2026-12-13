@@ -2,6 +2,7 @@
 // under the figure; figures are drawn upward from there. No image files anywhere.
 
 import { CLASSES } from "../core/classes.js";
+import { heroLook } from "./look.js";
 import { TH, TW, WALL_H } from "./iso.js";
 
 const TAU = Math.PI * 2;
@@ -61,9 +62,243 @@ export function flame(ctx, x, y, size, t, colors = ["#fff1b0", "#ffb03a", "#e242
 
 // ---- heroes -------------------------------------------------------------------------------
 
+function poly(ctx, color, points) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+  ctx.fill();
+}
+
+function dot(ctx, color, x, y, r) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.fill();
+}
+
+// A cloak marks Thần Khí armour from any distance; it trails when walking.
+function cape(ctx, m, walk) {
+  poly(ctx, m.dark, [[-7, -35], [3, -35], [-3, -4], [-17 - Math.abs(walk) * 3, -5]]);
+  ctx.strokeStyle = m.bright;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-3, -4);
+  ctx.lineTo(-17 - Math.abs(walk) * 3, -5);
+  ctx.stroke();
+}
+
+function legs(ctx, look, walk) {
+  for (const x of [-6 + walk * 3, 1 - walk * 3]) {
+    ctx.fillStyle = "#2a1f19";
+    ctx.fillRect(x, -14, 5, 14);
+    const boot = look.feet;
+    if (!boot) { ctx.fillStyle = "#c89668"; ctx.fillRect(x, -3, 6, 3); continue; }
+    const top = boot.rank >= 2 ? -10 : -7;
+    ctx.fillStyle = boot.metal;
+    ctx.fillRect(x - 0.5, top, 6, -top);
+    ctx.fillRect(x + 4, -3.5, 4, 3.5);
+    ctx.fillStyle = boot.bright;
+    ctx.fillRect(x - 0.5, top, 6, 1.8);
+  }
+}
+
+function torso(ctx, h, c, look) {
+  const chest = look.chest;
+  const robe = h.classId === "phapsu";
+  if (robe) poly(ctx, c.cloth, [[-11, -2], [11, -2], [8, -34], [-8, -34]]);
+  else { ctx.fillStyle = c.cloth; roundRect(ctx, -9, -20, 18, 8, 2); ctx.fill(); }
+
+  if (!chest) {
+    // Bare-chested: skin and a sash of the class colour.
+    ctx.fillStyle = c.skin;
+    roundRect(ctx, -8, -36, 16, 18, 5);
+    ctx.fill();
+    poly(ctx, c.cloth, [[-8, -33], [-4, -36], [8, -22], [8, -18]]);
+  } else {
+    ctx.fillStyle = chest.metal;
+    roundRect(ctx, -9, -36, 18, 18, 5);
+    ctx.fill();
+    ctx.strokeStyle = chest.dark;
+    ctx.lineWidth = 1;
+    if (chest.base === "giap") {
+      // Rows of scales.
+      for (let row = 0; row < 3; row++) {
+        for (let x = -7 + (row % 2) * 2.5; x < 8; x += 5) {
+          ctx.beginPath();
+          ctx.arc(x, -32 + row * 4.6, 2.6, 0, Math.PI);
+          ctx.stroke();
+        }
+      }
+    } else {
+      // Quilted cloth: crossed stitching and a collar.
+      for (const d of [-8, 0, 8]) {
+        ctx.beginPath();
+        ctx.moveTo(d - 5, -34);
+        ctx.lineTo(d + 5, -21);
+        ctx.moveTo(d + 5, -34);
+        ctx.lineTo(d - 5, -21);
+        ctx.stroke();
+      }
+      poly(ctx, chest.bright, [[-4, -36], [5, -36], [0.5, -30]]);
+    }
+    if (chest.rank >= 1) {
+      for (const x of [-9.5, 9.5]) {
+        const r = 3.2 + chest.rank * 0.8;
+        dot(ctx, chest.dark, x, -32.5, r);
+        dot(ctx, chest.bright, x, -33.5, r * 0.5);
+        if (chest.rank >= 2) poly(ctx, chest.bright, [[x - 2, -35.5], [x + Math.sign(x) * 3, -42], [x + 2, -35.5]]);
+      }
+    }
+  }
+  ctx.fillStyle = chest ? chest.bright : c.trim;
+  ctx.fillRect(-9, -21, 18, 2.5);
+
+  if (look.amulet) {
+    ctx.strokeStyle = look.amulet.bright;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-3, -36);
+    ctx.lineTo(1, -29);
+    ctx.lineTo(5, -36);
+    ctx.stroke();
+    dot(ctx, look.amulet.metal, 1, -28, 2.6);
+    dot(ctx, "#ffffff", 0.3, -28.8, 0.8);
+  } else {
+    // Bronze-drum sun on the chest.
+    ctx.strokeStyle = c.trim;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(1, -28, 3.2, 0, TAU);
+    ctx.stroke();
+  }
+}
+
+function headgear(ctx, h, c, look) {
+  const helm = look.head;
+  if (!helm) {
+    // No hat: hair and a plain band.
+    ctx.fillStyle = "#211711";
+    ctx.beginPath();
+    ctx.arc(0.5, -43.5, 6.8, Math.PI * 0.85, TAU - 0.15);
+    ctx.fill();
+    if (h.classId === "xathu") dot(ctx, "#211711", -5.5, -46, 3.8);
+    ctx.fillStyle = c.cloth;
+    ctx.fillRect(-5.5, -47, 12.5, 2);
+    return;
+  }
+  // The feathered crown: more and longer feathers on better helms.
+  const half = helm.rank >= 2 ? 3 : 2;
+  const reach = 1 + helm.rank * 0.12;
+  ctx.strokeStyle = helm.bright;
+  ctx.lineWidth = 2.2;
+  for (let k = -half; k <= half; k++) {
+    ctx.beginPath();
+    ctx.moveTo(1 + k * 2.2, -48);
+    ctx.quadraticCurveTo(1 + k * 4.5, -47 - 11 * reach, -3 + k * 6.2, -47 - 17 * reach + Math.abs(k) * 2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = helm.metal;
+  ctx.beginPath();
+  ctx.arc(1, -44, 7.4, Math.PI, TAU);
+  ctx.fill();
+  ctx.fillStyle = helm.dark;
+  ctx.fillRect(-6.6, -46, 15.2, 2.6);
+  ctx.fillRect(-6.6, -45, 2.8, 7);
+  if (helm.rank >= 2) dot(ctx, helm.bright, 2, -48.5, 1.8);
+}
+
+// An arm from the shoulder to the hand, gloved when gloves are worn.
+function arm(ctx, c, look, fromX, fromY, toX, toY) {
+  ctx.lineCap = "round";
+  ctx.strokeStyle = look.chest ? look.chest.dark : c.skin;
+  ctx.lineWidth = 4.2;
+  ctx.beginPath();
+  ctx.moveTo(fromX, fromY);
+  ctx.lineTo(toX, toY);
+  ctx.stroke();
+  const glove = look.hands;
+  if (glove) {
+    ctx.strokeStyle = glove.metal;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo((fromX + toX * 2) / 3, (fromY + toY * 2) / 3);
+    ctx.lineTo(toX, toY);
+    ctx.stroke();
+  }
+  dot(ctx, glove ? glove.bright : c.skin, toX, toY, glove ? 2.9 : 2.3);
+  ctx.lineCap = "butt";
+}
+
+function weapon(ctx, w, swing) {
+  if (!w) return;
+  ctx.save();
+  if (w.base === "kiem" || w.base === "riu") {
+    ctx.translate(9, -27);
+    ctx.rotate(0.5 + swing * 1.5);
+    if (w.glow) glow(ctx, 0, -15, 16, w.glow, 0.55);
+    ctx.fillStyle = "#5a3a1a";
+    if (w.base === "kiem") {
+      const tip = -26 - w.rank * 2;
+      ctx.fillRect(-1.5, -2, 3, 7);
+      poly(ctx, w.metal, [[-2.8, -2], [-2.2, tip + 6], [0, tip], [2.2, tip + 6], [2.8, -2]]);
+      poly(ctx, w.bright, [[0, -2], [0, tip], [1.6, tip + 6], [1.6, -2]]);
+      ctx.fillStyle = w.bright;
+      ctx.fillRect(-5 - w.rank * 0.5, -3, 10 + w.rank, 2);
+    } else {
+      ctx.fillRect(-1.6, -22, 3.2, 29);
+      const r = 8 + w.rank;
+      poly(ctx, w.metal, [[1, -22], [r, -26], [r + 2, -18], [r, -10], [1, -14]]);
+      poly(ctx, w.bright, [[r, -26], [r + 2, -18], [r, -10], [r - 2.5, -18]]);
+      if (w.rank >= 2) poly(ctx, w.metal, [[-1, -20], [-8, -23], [-8, -13], [-1, -16]]);
+    }
+  } else if (w.base === "truong") {
+    const lean = 0.24 + swing * 0.5;
+    ctx.translate(10, -24);
+    ctx.save();
+    ctx.rotate(lean);
+    ctx.fillStyle = "#6b4a24";
+    ctx.fillRect(-1.5, -26, 3, 36);
+    ctx.fillStyle = w.metal;
+    ctx.fillRect(-3, -27, 6, 3);
+    ctx.fillRect(-2, -8, 4, 2);
+    if (w.rank >= 2) {
+      poly(ctx, w.metal, [[-2, -25], [-7, -34], [-3, -28]]);
+      poly(ctx, w.metal, [[2, -25], [7, -34], [3, -28]]);
+    }
+    ctx.restore();
+    const ox = Math.sin(lean) * 31;
+    const orb = w.rank === 0 ? "#7fc8ff" : w.bright;
+    glow(ctx, ox, -30, 11 + w.rank * 2, orb, 0.8);
+    dot(ctx, orb, ox, -30, 3.5 + w.rank * 0.4);
+    dot(ctx, "#ffffff", ox - 1, -31, 1.2);
+  } else {
+    ctx.translate(10, -27);
+    ctx.rotate(-swing * 0.15);
+    if (w.glow) glow(ctx, 9, 0, 16, w.glow, 0.55);
+    ctx.fillStyle = w.rank === 0 ? "#6b4a24" : w.dark;
+    ctx.fillRect(-2, -2, 16, 4);
+    const span = 9 + w.rank;
+    ctx.strokeStyle = w.rank === 0 ? "#c9a24a" : w.metal;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(12, -span);
+    ctx.quadraticCurveTo(7, 0, 12, span);
+    ctx.stroke();
+    ctx.strokeStyle = w.bright;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(12, -span);
+    ctx.lineTo(4 - swing * 3, 0);
+    ctx.lineTo(12, span);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function drawHero(ctx, sx, sy, h, t) {
-  const cls = CLASSES[h.classId];
-  const c = cls.colors;
+  const c = CLASSES[h.classId].colors;
+  const look = heroLook(h);
   const f = screenFacing(h.facing);
   const dir = f.left ? -1 : 1;
   const walk = h.moving ? Math.sin(t * 13) : 0;
@@ -82,6 +317,7 @@ export function drawHero(ctx, sx, sy, h, t) {
   ctx.scale(dir, 1);
 
   // Back items first.
+  if (look.chest?.rank === 3) cape(ctx, look.chest, walk);
   if (h.classId === "phapsu") {
     ctx.fillStyle = "#8a6a2e";
     ctx.beginPath();
@@ -91,41 +327,10 @@ export function drawHero(ctx, sx, sy, h, t) {
     ctx.lineWidth = 1.2;
     for (const r of [7, 4.5, 2]) { ctx.beginPath(); ctx.ellipse(-8, -30, r, r * 1.2, -0.2, 0, TAU); ctx.stroke(); }
   }
+  arm(ctx, c, look, -7, -32, -10 - walk * 2, -20);
 
-  // Legs.
-  ctx.fillStyle = "#2a1f19";
-  ctx.fillRect(-6 + walk * 3, -14, 5, 14);
-  ctx.fillRect(1 - walk * 3, -14, 5, 14);
-
-  // Body.
-  if (h.classId === "phapsu") {
-    ctx.fillStyle = c.cloth;
-    ctx.beginPath();
-    ctx.moveTo(-11, -2);
-    ctx.lineTo(11, -2);
-    ctx.lineTo(8, -34);
-    ctx.lineTo(-8, -34);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = c.body;
-    roundRect(ctx, -8, -36, 16, 18, 4);
-    ctx.fill();
-  } else {
-    ctx.fillStyle = c.cloth;
-    roundRect(ctx, -9, -20, 18, 8, 2);
-    ctx.fill();
-    ctx.fillStyle = c.body;
-    roundRect(ctx, -9, -36, 18, 18, 5);
-    ctx.fill();
-  }
-  ctx.fillStyle = c.trim;
-  ctx.fillRect(-9, -21, 18, 2.5);
-  // Bronze-drum sun on the chest.
-  ctx.strokeStyle = c.trim;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.arc(1, -28, 3.2, 0, TAU);
-  ctx.stroke();
+  legs(ctx, look, walk);
+  torso(ctx, h, c, look);
 
   // Head.
   ctx.fillStyle = c.skin;
@@ -134,95 +339,26 @@ export function drawHero(ctx, sx, sy, h, t) {
   ctx.fill();
   ctx.fillStyle = "#1b1410";
   ctx.fillRect(3.5, -43.5, 2, 2);
+  headgear(ctx, h, c, look);
 
-  if (h.classId === "lactuong") {
-    // Feather crown of the bronze-drum warriors.
-    ctx.strokeStyle = c.trim;
-    ctx.lineWidth = 2.2;
-    for (let k = -2; k <= 2; k++) {
-      ctx.beginPath();
-      ctx.moveTo(1 + k * 2.5, -47);
-      ctx.quadraticCurveTo(1 + k * 5, -58, -3 + k * 7, -64 + Math.abs(k) * 2);
-      ctx.stroke();
-    }
-    ctx.fillStyle = "#7a2e1f";
-    ctx.fillRect(-6, -48, 14, 3);
-  } else if (h.classId === "phapsu") {
-    ctx.fillStyle = c.cloth;
-    ctx.beginPath();
-    ctx.moveTo(-8, -42);
-    ctx.quadraticCurveTo(1, -58, 10, -42);
-    ctx.closePath();
-    ctx.fill();
-  } else {
-    ctx.fillStyle = "#2b2118";
-    ctx.beginPath();
-    ctx.arc(-3, -47, 4, 0, TAU);
-    ctx.fill();
-    ctx.fillStyle = c.trim;
-    ctx.fillRect(-6, -46, 14, 2);
-  }
-
-  // Weapon.
-  ctx.save();
-  if (h.classId === "lactuong") {
-    ctx.translate(8, -28);
-    ctx.rotate(-1.1 + swing * 2.6);
-    ctx.fillStyle = "#5a3a1a";
-    ctx.fillRect(-1.5, -2, 3, 7);
-    ctx.fillStyle = "#d9a441";
-    ctx.beginPath();
-    ctx.moveTo(-2.5, -2);
-    ctx.lineTo(0, -26);
-    ctx.lineTo(2.5, -2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#f6d98a";
-    ctx.fillRect(-5, -3, 10, 2);
-  } else if (h.classId === "phapsu") {
-    ctx.translate(10, -24);
-    ctx.rotate(-0.15 - swing * 0.6);
-    ctx.fillStyle = "#6b4a24";
-    ctx.fillRect(-1.5, -26, 3, 36);
-    ctx.restore();
-    ctx.save();
-    const ox = 10 + Math.sin(-0.15 - swing * 0.6) * 26;
-    glow(ctx, ox, -50, 12, "#7fc8ff", 0.8);
-    ctx.fillStyle = "#cfeaff";
-    ctx.beginPath();
-    ctx.arc(ox, -50, 3.5, 0, TAU);
-    ctx.fill();
-  } else {
-    ctx.translate(10, -27);
-    ctx.rotate(-swing * 0.15);
-    ctx.fillStyle = "#6b4a24";
-    ctx.fillRect(-2, -2, 16, 4);
-    ctx.strokeStyle = "#c9a24a";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(12, -9);
-    ctx.quadraticCurveTo(7, 0, 12, 9);
-    ctx.stroke();
-    ctx.strokeStyle = "#e9dcc0";
-    ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    ctx.moveTo(12, -9);
-    ctx.lineTo(4 - swing * 3, 0);
-    ctx.lineTo(12, 9);
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  if (h.hurtT > 0) {
-    ctx.globalCompositeOperation = "source-atop";
-    ctx.fillStyle = `rgba(255,60,40,${h.hurtT * 2.5})`;
-    ctx.fillRect(-20, -70, 40, 72);
-    ctx.globalCompositeOperation = "source-over";
-  }
+  weapon(ctx, look.weapon, swing);
+  arm(ctx, c, look, 6, -32, 10, -26 + swing * 2);
   ctx.restore();
 }
 
 // ---- creatures ------------------------------------------------------------------------------
+
+/** The dressed hero standing still, large, for the inventory. */
+export function drawDoll(canvas, hero) {
+  const ctx = canvas.getContext("2d");
+  const k = canvas.height / 88;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  const still = { classId: hero.classId, equip: hero.equip, facing: 0, moving: false, attackAnim: 0, shield: 0 };
+  drawHero(ctx, canvas.width / k / 2, 80, still, 0);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
 
 export function drawMonster(ctx, sx, sy, m, t) {
   const f = screenFacing(m.facing);

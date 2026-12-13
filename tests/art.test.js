@@ -7,6 +7,8 @@ import { makeRng } from "../src/core/rng.js";
 import { esc, fmtTime } from "../src/core/text.js";
 import { createGame } from "../src/core/world.js";
 import { basicIcon, FAVICON, itemIcon, LOGO, portrait, skillIcon } from "../src/ui/icons.js";
+import { heroLook, MATERIALS } from "../src/ui/look.js";
+import { drawHero } from "../src/ui/sprites.js";
 import { camFor, screenDirToWorld, toScreen, toWorld } from "../src/ui/iso.js";
 import {
   classSelect, deathPanel, elderPanel, helpPanel, inventoryPanel, itemTooltip, pausePanel, skillsPanel, stashPanel,
@@ -81,4 +83,41 @@ test("the page has the canvas, the HUD, the panels and the module entry", () => 
   for (const id of ["view", "hud", "minimap", "skillbar", "overlay", "panel", "tooltip", "touch", "stick", "screen"]) assert.ok(html.includes(`id="${id}"`), id);
   assert.ok(html.includes('src="src/main.js"'));
   assert.ok(html.includes('lang="vi"'));
+});
+
+// Records every fill and stroke colour, so two outfits can be compared without a browser.
+function paintLog(hero) {
+  const log = [];
+  const ctx = new Proxy({}, {
+    get: (target, key) => (key === "createRadialGradient" || key === "createLinearGradient" ? () => ({ addColorStop() {} })
+      : key in target ? target[key] : (...args) => log.push(`${String(key)}(${args.join(",")})`)),
+    set: (target, key, value) => { target[key] = value; log.push(`${String(key)}=${value}`); return true; },
+  });
+  drawHero(ctx, 0, 0, { ...hero, facing: 0, moving: false, attackAnim: 0, shield: 0 }, 0);
+  return log.join(";");
+}
+
+test("changing any worn piece changes how every hero looks", () => {
+  const r = makeRng(3);
+  for (const cls of Object.values(CLASSES)) {
+    const bare = { classId: cls.id, equip: {} };
+    const plain = paintLog(bare);
+    for (const base of BASES.filter((b) => b.slot !== "ring")) {
+      if (base.slot === "weapon" && !cls.weapons.includes(base.id)) continue;
+      const seen = new Set([plain]);
+      for (const rarity of RARITIES) {
+        const item = makeItem(r, { ilvl: 3, rarity: rarity.id, base: base.id });
+        seen.add(paintLog({ ...bare, equip: { [base.slot]: item } }));
+      }
+      assert.equal(seen.size, RARITIES.length + 1, `${cls.id}: ${base.id} looks the same at two rarities`);
+    }
+  }
+});
+
+test("the look follows the equipment", () => {
+  const s = createGame({ seed: 6, classId: "lactuong" });
+  assert.equal(heroLook(s.hero).chest.base, "aodan");
+  assert.equal(heroLook(s.hero).head, null);
+  s.hero.equip.head = makeItem(makeRng(4), { ilvl: 3, rarity: "than", base: "mu" });
+  assert.equal(heroLook(s.hero).head.glow, MATERIALS.than.glow);
 });

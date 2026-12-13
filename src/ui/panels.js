@@ -82,7 +82,7 @@ export function inventoryPanel(state) {
   return `${head("Hành Trang", `${h.name} · ${cls.name} · cấp ${h.level}`)}
   <div class="inv">
     <section class="equip" aria-label="Trang bị">
-      <div class="paper">${portrait(h.classId, 88)}</div>
+      <div class="paper"><canvas class="doll" width="240" height="220" role="img" aria-label="Nhân vật đang mặc trang bị hiện tại"></canvas></div>
       <div class="eq-grid">${eq}</div>
     </section>
     <section class="stats" aria-label="Chỉ số">

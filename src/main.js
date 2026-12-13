@@ -22,7 +22,7 @@ import {
   skillsPanel, stashPanel, titleScreen, vendorPanel, victoryPanel, wellPanel, xpLine,
 } from "./ui/panels.js";
 import { createRenderer } from "./ui/render.js";
-import { MONSTER_HEIGHT } from "./ui/sprites.js";
+import { drawDoll, MONSTER_HEIGHT } from "./ui/sprites.js";
 import { startTitleScene } from "./ui/titlescene.js";
 import { load, loadSettings, remove, save } from "./ui/storage.js";
 
@@ -169,6 +169,8 @@ function renderPanel() {
   const scroll = $("panel").scrollTop;
   $("panel").innerHTML = PANELS[panel]();
   $("panel").querySelector("h2")?.setAttribute("id", "panel-title");
+  const doll = $("panel").querySelector(".doll");
+  if (doll) drawDoll(doll, state.hero);
   $("panel").scrollTop = scroll;
 }
 

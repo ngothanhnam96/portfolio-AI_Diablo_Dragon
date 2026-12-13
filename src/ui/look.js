@@ -1,0 +1,24 @@
+// What the worn gear looks like: pure data read from the hero's equipment, drawn by sprites.js.
+// The base decides the shape, the rarity decides the material, so a swap is visible at a glance.
+
+// rank 0 Thường (leather and iron), 1 Tinh Xảo (blue steel), 2 Quý (gold), 3 Thần Khí (dragon red).
+export const MATERIALS = {
+  thuong: { rank: 0, metal: "#8d7b66", dark: "#564a3d", bright: "#b9a791", glow: null },
+  tinh: { rank: 1, metal: "#4f83c4", dark: "#2b4a78", bright: "#a9d2ff", glow: null },
+  quy: { rank: 2, metal: "#e0ae35", dark: "#8f6716", bright: "#ffe58c", glow: null },
+  than: { rank: 3, metal: "#e2502b", dark: "#7e1f14", bright: "#ffc24d", glow: "#ff7a3d" },
+};
+
+const piece = (item) => (item ? { base: item.base, ...(MATERIALS[item.rarity] ?? MATERIALS.thuong) } : null);
+
+export function heroLook(hero) {
+  const worn = hero.equip ?? {};
+  return {
+    weapon: piece(worn.weapon),
+    head: piece(worn.head),
+    chest: piece(worn.chest),
+    hands: piece(worn.hands),
+    feet: piece(worn.feet),
+    amulet: piece(worn.amulet),
+  };
+}
