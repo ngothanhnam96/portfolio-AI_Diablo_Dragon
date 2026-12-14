@@ -3,7 +3,7 @@
 
 import { auraRadius } from "../core/auras.js";
 import { BOSSES } from "../core/bosses.js";
-import { drawAura } from "./aura.js";
+import { drawAura, drawBell, drawPalm } from "./aura.js";
 import { isDark } from "../core/world.js";
 import { MONSTERS } from "../core/monsters.js";
 import { CLASSES } from "../core/classes.js";
@@ -161,7 +161,7 @@ export function createRenderer(canvas, mini) {
         g.addColorStop(1, `rgba(200,40,10,${0.2 * fade})`);
         ctx.fillStyle = g;
         ctx.fill();
-      } else {
+      } else if (f.look !== "palm") {
         groundCircle(f.x, f.y, f.r);
         ctx.fillStyle = f.look === "storm" ? `rgba(120,170,255,${0.18 * fade})` : `rgba(255,120,40,${0.2 * fade})`;
         ctx.fill();
@@ -333,7 +333,10 @@ export function createRenderer(canvas, mini) {
         }
         case "hero": {
           const s = toScreen(h.x, h.y, cam);
-          if (!h.dead) drawHero(ctx, s.x, s.y, h, t);
+          if (!h.dead) {
+            drawHero(ctx, s.x, s.y, h, t);
+            if (h.bell) drawBell(ctx, s.x, s.y, view.still ? 0 : t);
+          }
           else {
             shadow(ctx, s.x, s.y, 16);
             ctx.fillStyle = CLASSES[h.classId].colors.body;
@@ -361,6 +364,13 @@ export function createRenderer(canvas, mini) {
         default:
           break;
       }
+    }
+
+    for (const f of state.fields) {
+      if (f.look !== "palm") continue;
+      // It hovers, then drops in the last third, landing as the blow does (t = 0.2).
+      const s = toScreen(f.x, f.y, cam);
+      drawPalm(ctx, s.x, s.y, f.r, view.still ? 0 : Math.max(0, Math.min(1, (f.t - 0.2) / (f.dur - 0.2))) ** 0.5);
     }
 
     // 4. Effects.
@@ -398,7 +408,7 @@ export function createRenderer(canvas, mini) {
       }
       for (const f of state.fields) {
         const s = toScreen(f.x, f.y, cam);
-        glow(ctx, s.x, s.y, 90, f.look === "storm" ? "rgba(120,170,255,0.25)" : "rgba(255,110,30,0.35)", 1);
+        glow(ctx, s.x, s.y, 90, f.look === "storm" ? "rgba(120,170,255,0.25)" : f.look === "palm" ? "rgba(255,205,80,0.35)" : "rgba(255,110,30,0.35)", 1);
       }
       const boss = state.monsters.find((m) => m.boss && !m.dead);
       if (boss) {

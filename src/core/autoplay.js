@@ -26,7 +26,10 @@ export function botInput(state, memo = {}) {
       const sk = cls.skills[slot];
       const crowd = near.filter((m) => dist(target, m) < 3).length;
       const useful =
-        sk.kind === "aura" ? wantedAuras(h, near).includes(sk.aura) && !h.auras.some((a) => a.id === sk.aura)
+        sk.kind === "flurry" ? d < sk.range
+        : sk.kind === "bell" ? d < 3.5 && h.shield <= 0 && (h.hp < h.stats.maxHp * 0.75 || crowd >= 3 || target.boss)
+        : sk.kind === "palm" ? d < sk.reach && (crowd >= 2 || target.boss)
+        : sk.kind === "aura" ? wantedAuras(h, near).includes(sk.aura) && !h.auras.some((a) => a.id === sk.aura)
         : sk.kind === "release" ? d < sk.radius && (crowd >= 2 || target.boss || h.hp < h.stats.maxHp * 0.4)
         : sk.kind === "buff" ? d < 4
           : sk.kind === "nova" ? near.filter((m) => dist(h, m) < sk.radius).length >= 2 || target.boss

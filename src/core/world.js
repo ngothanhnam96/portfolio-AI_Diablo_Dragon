@@ -31,6 +31,7 @@ export const VISION_ASH = 5.5; // with Mão Tro on
 export const DECOY_TIME = 3;
 export const INTERACT_RANGE = 1.5;
 export const MAX_TRAPS = 3;
+export const COMBO_HOLD = 2.5; // seconds a punch combo survives without a swing
 
 // ---- creation -----------------------------------------------------------------------------
 
@@ -126,6 +127,11 @@ function resetHeroRuntime(h, full) {
   h.lastStand = false;
   h.auras ??= []; // an aura stays on from floor to floor
   h.auraT = 0;
+  h.combo = 0;
+  h.comboT = 0;
+  h.flurry = null;
+  if (h.bell) h.shield = Math.max(0, h.shield - h.bell.left);
+  h.bell = null;
   h.iframes = 0;
   h.potionCd = 0;
   h.shield = h.shield ?? 0;
@@ -318,6 +324,8 @@ function tickHero(state, dt) {
   h.attackAnim = Math.max(0, h.attackAnim - dt);
   h.hurtT = Math.max(0, h.hurtT - dt);
   h.buffs = h.buffs.filter((b) => (b.t -= dt) > 0);
+  h.comboT = Math.max(0, h.comboT - dt);
+  if (h.bell && (h.bell.t -= dt) <= 0) dropBell(h);
   h.res = clamp(h.res + s.resRegen * dt, 0, s.maxRes);
   if (h.echo && (h.echo.t -= dt) <= 0) {
     const e = h.echo;
@@ -343,8 +351,55 @@ function tickHero(state, dt) {
       aoeOnFoes(state, at.x, at.y, sk.radius, sk.mult * rankMult(d.rank), sk.element, { slow: sk.slow, slowTime: sk.slowTime });
       emit(state, { k: "nova", x: at.x, y: at.y, r: sk.radius, look: sk.away ? "smoke" : "slam" });
       if (sk.id === "laominh" && h.stats.bonuses.includes("phudong4")) leaveFireTrail(state, d);
+      if (h.flurry) {
+        if (--h.flurry.left > 0) hop(state);
+        else h.flurry = null;
+      }
     }
   }
+}
+
+// Phi Cước: fly to the next foe not yet kicked, the one under the cursor first. With none in
+// reach the first kick is a short leap; later ones just end.
+function hop(state) {
+  const h = state.hero;
+  const f = h.flurry;
+  const aim = f.hit.length ? h : f;
+  let m = null;
+  for (const o of state.monsters) {
+    if (o.dead || f.hit.includes(o.id) || dist(h, o) > f.sk.range + o.r || !lineClear(state.map, h.x, h.y, o.x, o.y)) continue;
+    if (!m || dist(aim, o) < dist(aim, m)) m = o;
+  }
+  if (!m && f.hit.length) { h.flurry = null; return; }
+  const to = m ?? f;
+  const a = angleTo(h, to);
+  const want = m ? Math.max(0, dist(h, m) - m.r - h.r) : Math.min(3, dist(h, f));
+  startDash(state, a, want, f.sk, f.rank);
+  h.facing = a;
+  if (m) f.hit.push(m.id);
+  else h.flurry = null;
+}
+
+// Move in a straight line as far as the floor allows; the blow lands where it ends.
+function startDash(state, a, want, sk, rank) {
+  const h = state.hero;
+  let reach = 0;
+  for (let d = 0.2; d <= want + 1e-9; d += 0.2) {
+    if (!fits(state.map, h.x + Math.cos(a) * d, h.y + Math.sin(a) * d, h.r)) break;
+    reach = d;
+  }
+  const x1 = h.x + Math.cos(a) * reach;
+  const y1 = h.y + Math.sin(a) * reach;
+  h.dash = { x0: h.x, y0: h.y, x1, y1, t: 0, dur: 0.12 + reach * 0.03, skill: sk, rank };
+  h.iframes = h.dash.dur + 0.1;
+  h.busy = h.dash.dur + sk.cast;
+  emit(state, { k: "dash", x0: h.x, y0: h.y, x1, y1, cls: h.classId });
+}
+
+// What is left of Kim Chung Tráo goes when it fades; other shields stay.
+function dropBell(h) {
+  h.shield = Math.max(0, h.shield - h.bell.left);
+  h.bell = null;
 }
 
 // Phù Đổng, four pieces: the leap leaves the iron horse's fire behind it.
@@ -550,8 +605,14 @@ function basicAttack(state, x, y, target) {
   h.attackAnim = h.busy;
   h.gainBudget = cls.resource.onHitCap;
   if (b.kind === "melee") {
-    const hits = meleeArc(state, h.x, h.y, angle, b.range, b.arc, b.mult, "physical", target);
-    emit(state, { k: "swing", x: h.x, y: h.y, angle, arc: b.arc, range: b.range, hits, cls: h.classId });
+    let strike = false;
+    if (b.combo) {
+      h.combo = (h.comboT > 0 ? h.combo : 0) + 1;
+      h.comboT = COMBO_HOLD;
+      strike = h.combo % b.combo.every === 0;
+    }
+    const hits = meleeArc(state, h.x, h.y, angle, b.range, b.arc, strike ? b.mult * b.combo.mult : b.mult, "physical", target);
+    emit(state, { k: "swing", x: h.x, y: h.y, angle, arc: b.arc, range: b.range, hits, cls: h.classId, big: strike });
   } else {
     fireHeroProjectiles(state, angle, b, b.mult);
     emit(state, { k: "shoot", x: h.x, y: h.y, angle, look: b.look, cls: h.classId });
@@ -605,7 +666,7 @@ function runSkill(state, sk, rank, mult, x, y, angle) {
   const h = state.hero;
   switch (sk.kind) {
     case "melee": {
-      const hits = meleeArc(state, h.x, h.y, angle, sk.range, sk.arc, mult, sk.element ?? "physical", null);
+      const hits = meleeArc(state, h.x, h.y, angle, sk.range, sk.arc, mult, sk.element ?? "physical", null, sk.knock);
       emit(state, { k: "swing", x: h.x, y: h.y, angle, arc: sk.arc, range: sk.range, hits, cls: h.classId, big: true });
       break;
     }
@@ -613,19 +674,26 @@ function runSkill(state, sk, rank, mult, x, y, angle) {
       fireHeroProjectiles(state, angle, sk, mult);
       break;
     case "dash": {
-      const a = sk.away ? angle + Math.PI : angle;
       const want = sk.away ? sk.dist : Math.min(sk.dist, Math.hypot(x - h.x, y - h.y));
-      let reach = 0;
-      for (let d = 0.2; d <= want + 1e-9; d += 0.2) {
-        if (!fits(state.map, h.x + Math.cos(a) * d, h.y + Math.sin(a) * d, h.r)) break;
-        reach = d;
-      }
-      const x1 = h.x + Math.cos(a) * reach;
-      const y1 = h.y + Math.sin(a) * reach;
-      h.dash = { x0: h.x, y0: h.y, x1, y1, t: 0, dur: 0.12 + reach * 0.03, skill: sk, rank };
-      h.iframes = h.dash.dur + 0.1;
-      h.busy = h.dash.dur + sk.cast;
-      emit(state, { k: "dash", x0: h.x, y0: h.y, x1, y1, cls: h.classId });
+      startDash(state, sk.away ? angle + Math.PI : angle, want, sk, rank);
+      break;
+    }
+    case "flurry":
+      h.flurry = { sk, rank, x, y, left: sk.hops, hit: [] };
+      hop(state);
+      break;
+    case "bell": {
+      if (h.bell) dropBell(h);
+      const amount = Math.round(h.stats.maxHp * (sk.ward + 0.05 * (rank - 1)));
+      h.shield += amount;
+      h.bell = { t: sk.duration, left: amount };
+      emit(state, { k: "shield", x: h.x, y: h.y, bell: true });
+      break;
+    }
+    case "palm": {
+      const p = clampToReach(state, h, x, y, sk.reach);
+      const t = sk.delay + 0.2;
+      state.fields.push({ id: uid(state, "f"), owner: "hero", shape: "circle", x: p.x, y: p.y, r: sk.radius, t, dur: t, tick: 9, tt: sk.delay, mult, element: "physical", look: "palm", stun: sk.stun });
       break;
     }
     case "nova":
@@ -706,7 +774,14 @@ function fireHeroProjectiles(state, angle, spec, mult) {
   }
 }
 
-function meleeArc(state, x, y, angle, reach, arc, mult, element, primary) {
+// Push a foe straight away from (x, y); bosses and rooted things do not budge.
+function shove(state, m, x, y, force) {
+  if (m.boss || m.fixed || m.dead) return;
+  const a = Math.atan2(m.y - y, m.x - x);
+  moveCircle(state.map, m, Math.cos(a) * force, Math.sin(a) * force, m.r);
+}
+
+function meleeArc(state, x, y, angle, reach, arc, mult, element, primary, knock = 0) {
   let hits = 0;
   for (const m of state.monsters) {
     if (m.dead) continue;
@@ -716,6 +791,7 @@ function meleeArc(state, x, y, angle, reach, arc, mult, element, primary) {
     if (!inArc && m !== primary) continue;
     if (!lineClear(state.map, x, y, m.x, m.y)) continue;
     heroHitMonster(state, m, mult, element);
+    if (knock) shove(state, m, x, y, knock * 0.6);
     hits++;
   }
   return hits;
@@ -729,10 +805,7 @@ function aoeOnFoes(state, x, y, radius, mult, element = "physical", fx = {}) {
     if (d > radius + m.r) continue;
     if (!lineClear(state.map, x, y, m.x, m.y)) continue;
     heroHitMonster(state, m, mult, element, fx);
-    if (fx.knock && !m.boss && !m.fixed && !m.dead) {
-      const a = Math.atan2(m.y - y, m.x - x);
-      moveCircle(state.map, m, Math.cos(a) * fx.knock * (1 - d / (radius + 1)), Math.sin(a) * fx.knock * (1 - d / (radius + 1)), m.r);
-    }
+    if (fx.knock) shove(state, m, x, y, fx.knock * (1 - d / (radius + 1)));
     hits++;
   }
   return hits;
@@ -876,6 +949,7 @@ export function heroTakeHit(state, raw, element, level, source) {
     const absorbed = Math.min(h.shield, amount);
     h.shield -= absorbed;
     amount -= absorbed;
+    if (h.bell && (h.bell.left -= Math.min(h.bell.left, absorbed)) <= 0) h.bell = null;
   }
   h.hp -= amount;
   h.hurtT = 0.2;
@@ -904,6 +978,8 @@ function heroDies(state) {
   h.dead = true;
   h.hp = 0;
   h.auras = [];
+  h.bell = null;
+  h.flurry = null;
   refreshStats(state);
   h.hp = 0;
   state.phase = "dead";
@@ -1444,7 +1520,7 @@ function tickFields(state, dt) {
     if (f.tt <= 0) {
       f.tt += f.tick;
       if (f.owner === "hero") {
-        for (const m of state.monsters) if (!m.dead && insideShape(f, m.x, m.y, m.r)) heroHitMonster(state, m, f.mult, f.element, { slow: f.slow, slowTime: 1 });
+        for (const m of state.monsters) if (!m.dead && insideShape(f, m.x, m.y, m.r)) heroHitMonster(state, m, f.mult, f.element, { slow: f.slow, slowTime: 1, stun: f.stun });
         emit(state, { k: "fieldTick", x: f.x, y: f.y, r: f.r, look: f.look });
       } else if (!h.dead && insideShape(f, h.x, h.y, h.r * 0.5)) {
         heroTakeHit(state, rollMonsterHit(state.rng, f.dmg, f.mult), f.element, f.level, null);

@@ -274,7 +274,7 @@ const worn = (s, unique) => {
 };
 
 test("Tro Đế keeps the power of every demon still alive, and fights as your class", () => {
-  for (const [classId, move] of [["lactuong", "laominh"], ["phapsu", "samset"], ["xathu", "muaten"], ["hophap", "giangma"]]) {
+  for (const [classId, move] of [["lactuong", "laominh"], ["phapsu", "samset"], ["xathu", "muaten"], ["hophap", "giangma"], ["votang", "vanphat"]]) {
     const { s, boss } = lair(8, 2, classId);
     for (const name of ["flood", "split", "roots", move]) assert.ok(boss.boss.patterns[name], `${classId} ${name}`);
     assert.equal(boss.boss.patterns.split.type, "aotrode", "its copies look like itself");

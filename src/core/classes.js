@@ -10,6 +10,10 @@
 //   trap    triggered mine:    radius, mult, root, life
 //   aura    switch a standing power on or off: aura (see auras.js)
 //   release a heavy slam that lets the auras burst: radius, mult
+//   flurry  kick from foe to foe:     range, hops, radius, mult
+//   bell    a shield that fades:      duration, ward (share of max health, +5% a rank)
+//   palm    a blow from the sky:      reach, radius, delay, mult, stun
+// A melee basic with `combo` strikes harder every `combo.every`-th swing.
 
 export const SKILL_LEVELS = [1, 2, 4, 6];
 export const MAX_RANK = 5;
@@ -88,6 +92,25 @@ CLASSES.hophap = {
     { id: "hoaduong", name: "Hỏa Dương", desc: "Hào quang lửa: thiêu mọi kẻ đứng trong vòng. Nhấn lại để tắt.", kind: "aura", aura: "hoaduong", cost: 10, cd: 1, cast: 0.15 },
     { id: "tubi", name: "Từ Bi", desc: "Hào quang sen: chậm rãi hồi Sinh Lực. Nhấn lại để tắt.", kind: "aura", aura: "tubi", cost: 10, cd: 1, cast: 0.15 },
     { id: "giangma", name: "Giáng Ma", desc: "Giáng chùy và trút hào quang đang bật: choáng, nổ lửa hoặc hồi máu.", kind: "release", cost: 35, cd: 6, cast: 0.35, radius: 3.0, mult: 2.2 },
+  ],
+};
+
+CLASSES.votang = {
+  id: "votang",
+  name: "Võ Tăng",
+  title: "Quyền cước chùa núi",
+  desc: "Nhà sư đánh nhanh bằng quyền và côn. Ra đòn liên tục để tụ Khí, ngừng tay thì Khí tan.",
+  weapons: ["con"],
+  colors: { body: "#c8641e", trim: "#ffd59a", cloth: "#b5561a", skin: "#d9a774" },
+  base: { hp: 110, hpLvl: 14, armor: 5, armorLvl: 1.3, speed: 4.4, aps: 1.9 },
+  resource: { name: "Khí", color: "#7fe0c8", max: 100, start: 0, regen: -6, onHit: 9, onHitCap: 18 },
+  starter: "con",
+  basic: { name: "Liên Hoàn Quyền", kind: "melee", range: 1.5, arc: 1.6, mult: 0.85, combo: { every: 3, mult: 2 } },
+  skills: [
+    { id: "thietcon", name: "Thiết Côn", desc: "Quét côn một vòng rộng, hất lùi mọi kẻ phía trước.", kind: "melee", cost: 20, cd: 0, cast: 0.25, range: 2.4, arc: 3.0, mult: 1.5, knock: 1.6 },
+    { id: "phicuoc", name: "Phi Cước", desc: "Đá bay liên tiếp qua tối đa ba kẻ địch, không thể bị đánh trúng khi đang bay.", kind: "flurry", cost: 15, cd: 4, cast: 0.1, range: 5.5, hops: 3, radius: 1.1, mult: 1.3 },
+    { id: "kimchung", name: "Kim Chung Tráo", desc: "Chuông vàng che thân trong vài giây, đỡ thay một phần Sinh Lực.", kind: "bell", cost: 30, cd: 12, cast: 0.2, duration: 5, ward: 0.3 },
+    { id: "vanphat", name: "Vạn Phật Chưởng", desc: "Một bàn tay vàng giáng từ trời xuống chỗ chuột, làm choáng cả vùng.", kind: "palm", cost: 50, cd: 9, cast: 0.35, reach: 7, radius: 2.8, delay: 0.55, mult: 3.0, stun: 0.8 },
   ],
 };
 

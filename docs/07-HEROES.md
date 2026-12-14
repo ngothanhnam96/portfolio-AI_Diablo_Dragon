@@ -25,3 +25,18 @@ refills slowly and a little on every hit.
 | Giáng Ma | a slam that pours out the aura that is on: Kim Cang stuns, Hỏa Dương bursts into fire, Từ Bi heals a quarter of max health |
 
 Tro Đế copies the mace cone, the fire ring and the leap when it faces this hero.
+
+## Võ Tăng
+
+The monk: fists and a staff, fast and lightly armoured. The resource is Khí, which starts
+empty, fills on every hit and drains as soon as the fighting stops.
+
+| Skill | What it does |
+|-------|--------------|
+| Liên Hoàn Quyền (basic) | quick blows; every third one in a row strikes twice as hard (the count lapses after 2.5 s) |
+| Thiết Côn | a wide staff sweep that knocks foes back |
+| Phi Cước | flying kicks through up to three foes, untouchable in the air |
+| Kim Chung Tráo | a golden bell that takes damage worth 30% of max health (+5% a rank) for 5 s |
+| Vạn Phật Chưởng | a giant golden palm falls on the cursor after half a second and stuns |
+
+Tro Đế copies the punch cone, the flying kick and the palm when it faces this hero.

@@ -75,3 +75,81 @@ export function drawAura(ctx, sx, sy, id, rank, radius, t) {
   }
   ctx.restore();
 }
+
+// Kim Chung Tráo: a golden bell standing over the hero while it lasts. (sx, sy) is the feet.
+export function drawBell(ctx, sx, sy, t) {
+  const swell = 1 + 0.02 * Math.sin(t * 6);
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.scale(swell, swell);
+  ctx.beginPath();
+  ctx.moveTo(-25, 0);
+  ctx.bezierCurveTo(-21, -18, -23, -62, 0, -64);
+  ctx.bezierCurveTo(23, -62, 21, -18, 25, 0);
+  ctx.quadraticCurveTo(0, 11, -25, 0);
+  ctx.fillStyle = "rgba(255,210,90,0.16)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,224,140,0.85)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.lineWidth = 1;
+  for (const [y, w] of [[-12, 22], [-42, 17]]) {
+    ctx.beginPath();
+    ctx.moveTo(-w, y);
+    ctx.quadraticCurveTo(0, y + 7, w, y);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.arc(0, -68, 4, 0, TAU);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Vạn Phật Chưởng: a great golden hand falling palm-down onto (sx, sy). `fall` runs from 1
+// (high above) to 0 (landed); the circle underneath shows where it will strike.
+export function drawPalm(ctx, sx, sy, radius, fall) {
+  const rx = radius * (TW / 2) * Math.SQRT2;
+  const k = TH / TW;
+  ctx.save();
+  ctx.fillStyle = `rgba(255,205,80,${0.12 + 0.2 * (1 - fall)})`;
+  ctx.strokeStyle = "rgba(255,230,150,0.85)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(sx, sy, rx, rx * k, 0, 0, TAU);
+  ctx.fill();
+  ctx.stroke();
+  ctx.translate(sx, sy - 12 - fall * 150);
+  const s = rx / 44;
+  ctx.scale(s, s * 0.8);
+  ctx.globalAlpha = 0.55 + 0.4 * (1 - fall);
+  ctx.fillStyle = "#f2c94c";
+  ctx.strokeStyle = "#fff0b0";
+  ctx.lineCap = "round";
+  // Four fingers and a thumb, fingers pointing away from the viewer.
+  const finger = (x0, y0, x1, y1, w) => {
+    for (const [width, color] of [[w + 3, "#fff0b0"], [w, "#f2c94c"]]) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
+    }
+  };
+  finger(-15, -8, -21, -36, 9);
+  finger(-5, -12, -7, -46, 9);
+  finger(5, -12, 7, -46, 9);
+  finger(15, -8, 21, -36, 9);
+  finger(-18, 8, -36, -6, 10);
+  ctx.beginPath();
+  ctx.ellipse(0, 2, 23, 19, 0, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = "#8a5a1a";
+  ctx.lineWidth = 2;
+  for (const r of [9, 4]) {
+    ctx.beginPath();
+    ctx.arc(0, 2, r, 0, TAU);
+    ctx.stroke();
+  }
+  ctx.restore();
+}

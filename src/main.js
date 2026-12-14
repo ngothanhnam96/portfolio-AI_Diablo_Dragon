@@ -469,7 +469,9 @@ function handleEvents(events) {
         else if (e.skill === "hoaphu") sfx.fire();
         else if (e.skill === "samset" || e.skill === "loitran") sfx.zap();
         else if (e.skill === "diachan" || e.skill === "laominh") sfx.slam();
-        else if (e.skill === "vongtrong") sfx.drum();
+        else if (e.skill === "vongtrong" || e.skill === "kimchung" || e.skill === "vanphat") sfx.drum();
+        else if (e.skill === "phicuoc") sfx.slam();
+        else if (e.skill === "thietcon") sfx.swing();
         else sfx.shoot();
         break;
       case "dmg": if (!e.foe) sfx.hurt(); else if (e.crit) sfx.crit(); else if (!e.dot) sfx.hit(); break;
@@ -497,7 +499,7 @@ function handleEvents(events) {
       case "bossWake": sfx.roar(); banner(`${e.name}`, e.title); break;
       case "phase": sfx.roar(); banner(e.name, e.text); break;
       case "bossCast": if (isDark(state)) sfx.drum(); else if (e.pattern === "breath") sfx.fire(); break;
-      case "shield": toast("Thần Chung bảo hộ", "good"); break;
+      case "shield": if (!e.bell) toast("Thần Chung bảo hộ", "good"); break;
       case "aura": sfx.click(); break;
       case "lastStand": toast("Lạc Hồng giữ lại mạng ngươi!", "bo"); break;
       case "immune": break;

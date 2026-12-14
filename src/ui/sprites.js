@@ -177,6 +177,11 @@ function torso(ctx, h, c, look) {
 
 function headgear(ctx, h, c, look) {
   const helm = look.head;
+  if (!helm && h.classId === "votang") {
+    // Shaved head with the ordination marks.
+    for (const x of [-1.5, 1.5, 4.5]) dot(ctx, "#8a5a32", x, -47 + Math.abs(x - 1.5) * 0.2, 0.8);
+    return;
+  }
   if (!helm) {
     // No hat: hair and a plain band.
     ctx.fillStyle = "#211711";
@@ -247,6 +252,16 @@ function weapon(ctx, w, swing) {
     }
     dot(ctx, w.metal, 0, -19, r);
     dot(ctx, w.bright, -1.6, -20.6, 1.6);
+  } else if (w.base === "con") {
+    ctx.translate(9, -26);
+    ctx.rotate(0.35 + swing * 1.9);
+    if (w.glow) glow(ctx, 0, -18, 16, w.glow, 0.55);
+    ctx.fillStyle = w.rank === 0 ? "#7a4a22" : w.dark;
+    ctx.fillRect(-1.7, -26, 3.4, 44);
+    ctx.fillStyle = w.bright;
+    for (const y of [-27, 15]) ctx.fillRect(-2.4, y, 4.8, 4);
+    ctx.fillStyle = w.metal;
+    for (let k = 0; k < w.rank; k++) ctx.fillRect(-2.2, -20 + k * 5, 4.4, 2);
   } else if (w.base === "kiem" || w.base === "riu") {
     ctx.translate(9, -27);
     ctx.rotate(0.5 + swing * 1.5);
@@ -324,6 +339,14 @@ function shield(ctx, c, look) {
   dot(ctx, rim, -9, -23, 1.6);
 }
 
+// Võ Tăng's string of wooden beads, worn over whatever is on the chest.
+function beads(ctx) {
+  for (let k = 0; k <= 6; k++) {
+    const a = Math.PI * (0.08 + (0.84 * k) / 6);
+    dot(ctx, "#4a2410", 0.5 + Math.cos(a) * 6.5, -36 + Math.sin(a) * 7, 1.6);
+  }
+}
+
 export function drawHero(ctx, sx, sy, h, t) {
   const c = CLASSES[h.classId].colors;
   const look = heroLook(h);
@@ -368,6 +391,7 @@ export function drawHero(ctx, sx, sy, h, t) {
   ctx.fillStyle = "#1b1410";
   ctx.fillRect(3.5, -43.5, 2, 2);
   headgear(ctx, h, c, look);
+  if (h.classId === "votang") beads(ctx);
 
   weapon(ctx, look.weapon, swing);
   arm(ctx, c, look, 6, -32, 10, -26 + swing * 2);
