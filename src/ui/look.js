@@ -9,7 +9,12 @@ export const MATERIALS = {
   than: { rank: 3, metal: "#e2502b", dark: "#7e1f14", bright: "#ffc24d", glow: "#ff7a3d" },
 };
 
-const piece = (item) => (item ? { base: item.base, ...(MATERIALS[item.rarity] ?? MATERIALS.thuong) } : null);
+// A set has its own colours whatever the piece, so a full set reads as one outfit.
+export const SET_MATERIALS = {
+  phudong: { rank: 3, metal: "#5f6b78", dark: "#2f3742", bright: "#b9f08a", glow: "#4fd67a" },
+};
+
+const piece = (item) => (item ? { base: item.base, ...(SET_MATERIALS[item.set] ?? MATERIALS[item.rarity] ?? MATERIALS.thuong) } : null);
 
 export function heroLook(hero) {
   const worn = hero.equip ?? {};

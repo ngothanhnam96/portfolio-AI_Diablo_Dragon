@@ -4,7 +4,7 @@
 
 import { CLASSES, MAX_LEVEL, MAX_RANK, skillUnlocked } from "./classes.js";
 import { BOSSES } from "./bosses.js";
-import { BOSS_FLOOR } from "./floors.js";
+import { BOSS_FLOOR, floorOpen } from "./floors.js";
 import { EQUIP_SLOTS, itemProblems, itemSlotFits } from "./loot.js";
 import { createGame, enterFloor, enterTown, INVENTORY_SIZE, MAX_POTIONS, refreshStats, STASH_SIZE } from "./world.js";
 
@@ -45,6 +45,13 @@ export function serialize(state) {
 
 const cleanItem = (item) => (item && typeof item === "object" && itemProblems(item).length === 0 ? item : null);
 
+// A lair floor is only kept if the save shows the dragon fell.
+function savedFloor(raw, maxFloor) {
+  const n = int(raw.floor, 0, 99, 0);
+  if (n > BOSS_FLOOR && floorOpen({ bossDefeated: raw.bossDefeated === true, maxFloor }, n)) return n;
+  return Math.min(n, maxFloor);
+}
+
 // Returns a cleaned save object, or null if nothing usable is in it.
 export function sanitize(raw) {
   if (!raw || typeof raw !== "object" || raw.v !== SAVE_VERSION) return null;
@@ -84,7 +91,7 @@ export function sanitize(raw) {
     },
     stash,
     maxFloor,
-    floor: int(raw.floor, 0, maxFloor, 0),
+    floor: savedFloor(raw, maxFloor),
     bossDefeated: raw.bossDefeated === true,
     slain: [...slain],
     vendorVisit: int(raw.vendorVisit, 0, 1e6, 0),

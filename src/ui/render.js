@@ -64,6 +64,30 @@ export function createRenderer(canvas, mini) {
     poly(pts);
   }
 
+  // The water creeps in as the flood comes; the dry stones are the only way through.
+  function drawFlood(g, k, pulse) {
+    groundCircle(g.x, g.y, g.r, 48);
+    ctx.fillStyle = `rgba(40,140,210,${0.16 + 0.34 * k})`;
+    ctx.fill();
+    for (const ring of [0.35, 0.65, 0.95]) {
+      groundCircle(g.x, g.y, g.r * ((ring + k) % 1), 48);
+      ctx.strokeStyle = "rgba(190,240,255,0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    for (const s of g.safe) {
+      groundCircle(s.x, s.y, s.r);
+      ctx.fillStyle = "#8b8272";
+      ctx.fill();
+      ctx.strokeStyle = `rgba(255,235,170,${0.7 + 0.3 * pulse})`;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      groundCircle(s.x, s.y, s.r * 0.6);
+      ctx.fillStyle = "#a59b88";
+      ctx.fill();
+    }
+  }
+
   function draw(state, fx, view) {
     const { t, low, hoverId } = view;
     const map = state.map;
@@ -156,9 +180,11 @@ export function createRenderer(canvas, mini) {
     }
     for (const g of state.telegraphs) {
       const k = 1 - Math.max(0, g.t) / g.dur;
-      const warn = g.look === "breath" || g.look === "meteor" || g.look === "nova" ? "255,90,40" : g.look === "lightning" ? "150,190,255" : "255,60,50";
+      const warn = g.look === "breath" || g.look === "meteor" || g.look === "nova" ? "255,90,40" : g.look === "lightning" ? "150,190,255" : g.look === "water" ? "80,200,255" : "255,60,50";
       const pulse = 0.5 + 0.5 * Math.sin(t * 14);
-      if (g.shape === "cone") {
+      if (g.shape === "flood") {
+        drawFlood(g, k, pulse);
+      } else if (g.shape === "cone") {
         // A cone that charges from its tip outwards: dim at the root, a bright front edge that
         // sweeps to the rim as the strike gets closer.
         groundCone(g.x, g.y, g.angle, g.range, g.arc);

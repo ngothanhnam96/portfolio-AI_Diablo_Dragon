@@ -34,6 +34,16 @@ export const MONSTERS = {
     ai: "kamikaze", hp: 7, dmg: [6, 9], element: "fire", armor: 0, speed: 3.6, range: 0.6, cd: 1, windup: 0.25,
     explode: 1.2, xp: 2, gold: [0, 0], r: 0.24, pack: [2, 3], flying: true,
   },
+  thuyquai: {
+    name: "Thủy Quái", desc: "Lũ con của Ngư Tinh, trườn lên bờ kiếm mồi.",
+    ai: "melee", hp: 26, dmg: [4, 7], armor: 4, speed: 2.9, range: 1.1, cd: 1.2, windup: 0.3,
+    xp: 14, gold: [1, 4], r: 0.34, pack: [2, 4],
+  },
+  ngutinh: {
+    name: "Ngư Tinh", title: "Yêu Cá Biển Đông", desc: "Con cá tinh từng nuốt thuyền bè, nay được tro đen gọi dậy.",
+    ai: "boss", hp: 1700, dmg: [13, 18], armor: 28, speed: 1.7, range: 2.4, cd: 1.2, windup: 0.5,
+    xp: 1100, gold: [200, 300], r: 1.2, pack: [1, 1], boss: true,
+  },
   xichdiem: {
     name: "Xích Diệm", title: "Hỏa Long Sa Đọa", desc: "Con rồng lửa từng giữ Long Mạch, nay bị tro đen nuốt chửng.",
     ai: "boss", hp: 1800, dmg: [14, 20], armor: 30, speed: 1.8, range: 2.4, cd: 1.2, windup: 0.5,

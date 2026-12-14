@@ -23,6 +23,8 @@ const LOOKS = {
   blood: ["#ff6a5a", "#c22a2a", "#6a0a0a"],
   gold: ["#fff3b0", "#ffd24a", "#b8860b"],
   heal: ["#e8ffe0", "#7aff8a", "#2a9a3a"],
+  water: ["#eafcff", "#7fd8ee", "#2a7fa0"],
+  flood: ["#eafcff", "#7fd8ee", "#2a7fa0"],
 };
 
 export function createFx() {

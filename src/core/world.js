@@ -8,10 +8,11 @@ import { AGGRO_RANGE, bossPhase, choosePattern, decide } from "./ai.js";
 import { BOSSES } from "./bosses.js";
 import { CLASSES, MAX_LEVEL, MAX_RANK, rankMult, skillCost, skillUnlocked, xpToNext } from "./classes.js";
 import { generateFloor } from "./dungeon.js";
-import { BOSS_FLOOR, floorDef } from "./floors.js";
+import { BOSS_FLOOR, floorDef, floorOpen, floorTier, LAST_FLOOR } from "./floors.js";
 import { angleDiff, angleTo, clamp, dist, fits, floorAt, isFloor, lineClear, moveCircle } from "./grid.js";
 import { EQUIP_SLOTS, itemSlotFits, makeItem, rollDrops } from "./loot.js";
 import { MONSTERS, monsterStats } from "./monsters.js";
+import { pickSetPiece, setById } from "./sets.js";
 import { findPath, wideClear } from "./pathfind.js";
 import { chance, hashSeed, int, makeRng, next, range } from "./rng.js";
 import { heroStats, mitigate, rollHeroHit, rollMonsterHit } from "./stats.js";
@@ -169,10 +170,10 @@ export function restockVendor(state) {
 }
 
 export function enterFloor(state, n) {
-  n = clamp(Math.round(n), 1, BOSS_FLOOR);
+  n = clamp(Math.round(n), 1, LAST_FLOOR);
   clearLevel(state);
   state.floor = n;
-  state.maxFloor = Math.max(state.maxFloor, n);
+  state.maxFloor = Math.max(state.maxFloor, Math.min(n, BOSS_FLOOR));
   state.map = generateFloor(state.seed, n);
   const h = state.hero;
   h.x = state.map.start.x;
@@ -207,7 +208,7 @@ function scatter(state, x, y, spread, r) {
 
 export function spawnMonster(state, type, x, y, affixes = [], extra = {}) {
   const def = MONSTERS[type];
-  const s = monsterStats(type, Math.max(1, state.floor), affixes);
+  const s = monsterStats(type, Math.max(1, floorTier(state.floor)), affixes);
   const m = {
     id: uid(state, "m"),
     type,
@@ -306,7 +307,18 @@ function tickHero(state, dt) {
       const at = sk.away ? { x: d.x0, y: d.y0 } : h;
       aoeOnFoes(state, at.x, at.y, sk.radius, sk.mult * rankMult(d.rank), sk.element, { slow: sk.slow, slowTime: sk.slowTime });
       emit(state, { k: "nova", x: at.x, y: at.y, r: sk.radius, look: sk.away ? "smoke" : "slam" });
+      if (sk.id === "laominh" && h.stats.bonuses.includes("phudong4")) leaveFireTrail(state, d);
     }
+  }
+}
+
+// Phù Đổng, four pieces: the leap leaves the iron horse's fire behind it.
+function leaveFireTrail(state, d) {
+  const n = Math.max(1, Math.ceil(Math.hypot(d.x1 - d.x0, d.y1 - d.y0) / 1.3));
+  for (let k = 0; k <= n; k++) {
+    const x = d.x0 + ((d.x1 - d.x0) * k) / n;
+    const y = d.y0 + ((d.y1 - d.y0) * k) / n;
+    state.fields.push({ id: uid(state, "f"), owner: "hero", shape: "circle", x, y, r: 0.8, t: 3, dur: 3, tick: 0.5, tt: 0.05, mult: 0.25, element: "fire", look: "trail" });
   }
 }
 
@@ -699,13 +711,19 @@ function killMonster(state, m) {
   }
   if (m.summoned) return;
   const drops = rollDrops(state.rng, {
-    level: Math.max(1, state.floor * 3 - 1 + (m.elite ? 1 : 0)),
+    level: Math.max(1, floorTier(state.floor) * 3 - 1 + (m.elite ? 1 : 0)),
     elite: m.elite,
     boss: !!m.boss,
     magicFind: h.stats.magicFind,
     goldFind: h.stats.goldFind,
     gold: m.stats.gold,
   });
+  // In the lairs a boss always leaves a set piece; their elites sometimes do.
+  if (state.floor > BOSS_FLOOR && (m.boss || (m.elite && chance(state.rng, 0.12)))) {
+    const owned = [...Object.values(h.equip), ...h.inventory, ...state.stash].filter(Boolean);
+    const piece = pickSetPiece(next(state.rng), h.classId, owned);
+    if (piece) drops.items.push({ ...piece, ilvl: floorTier(state.floor) * 3 });
+  }
   dropLoot(state, m.x, m.y, drops);
   if (m.boss) {
     if (m.type === "xichdiem") state.bossDefeated = true;
@@ -1093,6 +1111,12 @@ const BOSS_KINDS = {
       }
     },
   },
+  flood: {
+    start(state, m, p) {
+      m.boss.gcd = p.windup + 0.3; // nothing else while the hero runs for dry stone
+      addTelegraph(state, { ...bossHit(m, p), shape: "flood", x: m.x, y: m.y, r: p.radius, safe: dryStones(state, m, p) });
+    },
+  },
   summon: {
     resolve(state, m, p) {
       for (let k = 0; k < p.count; k++) {
@@ -1104,6 +1128,32 @@ const BOSS_KINDS = {
     },
   },
 };
+
+// Dry stones for a flood. The first is always near the hero and in plain sight, so there is
+// a way out every time; the rest are scattered around.
+function dryStones(state, m, p) {
+  const h = state.hero;
+  const stones = [];
+  const good = (x, y) => fits(state.map, x, y, h.r) && Math.hypot(x - m.x, y - m.y) > m.r + p.stone
+    && stones.every((s) => Math.hypot(x - s.x, y - s.y) > p.stone * 2);
+  const place = (from, lo, hi, seen) => {
+    for (let tries = 0; tries < 60; tries++) {
+      const a = next(state.rng) * Math.PI * 2;
+      const d = range(state.rng, lo, hi);
+      const x = from.x + Math.cos(a) * d;
+      const y = from.y + Math.sin(a) * d;
+      if (good(x, y) && (!seen || lineClear(state.map, from.x, from.y, x, y))) return { x, y, r: p.stone };
+    }
+    return null;
+  };
+  stones.push(place(h, 2, 3.5, true) ?? { x: h.x, y: h.y, r: p.stone });
+  while (stones.length < p.stones) {
+    const s = place(m, 3, 6.5, false);
+    if (!s) break;
+    stones.push(s);
+  }
+  return stones;
+}
 
 function resolveBossAction(state, m) {
   const a = m.action;
@@ -1121,6 +1171,7 @@ export function addTelegraph(state, t) {
 export function insideShape(s, x, y, pad = 0) {
   const d = Math.hypot(x - s.x, y - s.y);
   if (s.shape === "circle") return d <= s.r + pad;
+  if (s.shape === "flood") return d <= s.r + pad && !s.safe.some((c) => Math.hypot(x - c.x, y - c.y) <= c.r);
   if (d > s.range + pad) return false;
   if (d < 0.6) return true;
   return Math.abs(angleDiff(s.angle, Math.atan2(y - s.y, x - s.x))) <= s.arc / 2;
@@ -1283,6 +1334,7 @@ export function equipItem(state, itemId, slot = null) {
   const item = h.inventory[k];
   if (item.req > h.level) return { ok: false, why: "level" };
   if (item.slot === "weapon" && !CLASSES[h.classId].weapons.includes(itemBaseType(item))) return { ok: false, why: "class" };
+  if (item.set && (setById(item.set)?.classId ?? h.classId) !== h.classId) return { ok: false, why: "class" };
   let target = slot;
   if (!target) {
     if (item.slot === "ring") target = !h.equip.ring1 ? "ring1" : !h.equip.ring2 ? "ring2" : "ring1";
@@ -1421,9 +1473,9 @@ function doInteract(state, target) {
   if (target.kind === "chest") {
     const c = state.chests.find((x) => x.id === target.id);
     c.opened = true;
-    const lvl = Math.max(1, state.floor * 3);
+    const lvl = Math.max(1, floorTier(state.floor) * 3);
     dropLoot(state, c.x, c.y, {
-      gold: int(state.rng, 10, 25) * state.floor,
+      gold: int(state.rng, 10, 25) * floorTier(state.floor),
       potion: chance(state.rng, 0.5),
       items: [{ ilvl: lvl, floorBonus: 1 }, ...(chance(state.rng, 0.5) ? [{ ilvl: lvl }] : [])],
     });
@@ -1437,8 +1489,7 @@ function doInteract(state, target) {
 // Use the dragon-vein well: go down to any floor reached so far (or the first).
 export function descend(state, n) {
   if (state.floor !== 0) return false;
-  const top = Math.max(1, state.maxFloor);
-  if (n < 1 || n > top) return false;
+  if (!floorOpen(state, n)) return false;
   enterFloor(state, n);
   return true;
 }

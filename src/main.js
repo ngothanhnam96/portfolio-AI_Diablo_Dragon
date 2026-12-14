@@ -123,7 +123,8 @@ function startGame(newState) {
 
 function onArrive() {
   if (!state) return;
-  const name = state.floor === 0 ? "Làng Đá Ong" : `Tầng ${state.floor} · ${floorDef(state.floor).name}`;
+  const def = state.floor > 0 ? floorDef(state.floor) : null;
+  const name = !def ? "Làng Đá Ong" : def.tier ? def.name : `Tầng ${state.floor} · ${def.name}`;
   $("floor-name").textContent = name;
   banner(name, state.floor === 0 ? "Nơi bắt đầu mọi chuyến đi" : floorDef(state.floor).intro);
   setAmbience(state.floor === 0 ? "town" : floorDef(state.floor).boss ? "boss" : "cave");
@@ -473,10 +474,10 @@ function handleEvents(events) {
       case "pickup":
         if (e.kind === "gold") sfx.coin();
         else if (e.kind === "potion") sfx.potion();
-        else if (e.rarity === "quy" || e.rarity === "than") { sfx.rare(); toast(`Nhặt được: ${e.name}`, e.rarity); }
+        else if (e.rarity === "quy" || e.rarity === "than" || e.rarity === "bo") { sfx.rare(); toast(`Nhặt được: ${e.name}`, e.rarity); }
         else sfx.item();
         break;
-      case "drop": if (e.rarity === "than") toast("Một món Thần Khí rơi ra", "than"); break;
+      case "drop": if (e.rarity === "than") toast("Một món Thần Khí rơi ra", "than"); else if (e.rarity === "bo") toast("Một món Bộ rơi ra", "bo"); break;
       case "potion": sfx.potion(); break;
       case "nope": sfx.nope(); if (e.why === "resource") toast(`Không đủ ${CLASSES[state.hero.classId].resource.name}`, "bad"); break;
       case "full": toast("Túi đầy — về làng bán bớt", "bad"); break;
@@ -791,7 +792,7 @@ function autoKit() {
   const h = state.hero;
   const order = [1, 2, 3, 0];
   while (h.skillPoints > 0 && order.some((s) => spendSkillPoint(state, s))) { /* spend */ }
-  const rank = { thuong: 0, tinh: 1, quy: 2, than: 3 };
+  const rank = { thuong: 0, tinh: 1, quy: 2, than: 3, bo: 3.5 };
   for (const it of h.inventory.slice()) {
     const cur = h.equip[it.slot === "ring" ? "ring1" : it.slot];
     if (!cur || rank[it.rarity] * 10 + it.ilvl > rank[cur.rarity] * 10 + cur.ilvl) equipItem(state, it.id);
@@ -825,9 +826,9 @@ if (DEBUG) {
     god: () => { state.hero.stats.maxHp = 1e6; state.hero.hp = 1e6; },
     killAll: () => { for (const m of state.monsters) if (!m.dead && !m.boss) { m.hp = 1; } },
     gold: (n) => { state.hero.gold += n; },
-    // Stand just outside the dragon's waking range (floor 4).
-    toBoss: () => {
-      if (state.floor !== 4) enterFloor(state, 4);
+    // Stand just outside a boss's waking range (floor 4 is the dragon; lairs come after).
+    toBoss: (n = 4) => {
+      if (state.floor !== n) { state.bossDefeated ||= n > 4; enterFloor(state, n); }
       const b = state.monsters.find((m) => m.boss);
       state.hero.x = b.x - 7;
       state.hero.y = b.y;

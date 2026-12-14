@@ -56,5 +56,31 @@ export const FLOORS = [
   },
 ];
 
+// The lairs that open once the dragon has fallen. `tier` is the depth they scale like, so
+// they can be taken in any order.
+export const LAIRS = [
+  {
+    n: 5,
+    tier: 5,
+    name: "Biển Chìm Ngư Tinh",
+    en: "The Drowned Coast",
+    intro: "Nước mặn tràn vào lòng núi. Dưới mặt nước, con cá tinh ngàn năm đã thức.",
+    size: 48,
+    rooms: [5, 6],
+    packs: [1, 1],
+    eliteChance: 0.4,
+    eliteAffixes: 2,
+    boss: "ngutinh",
+    pool: [["thuyquai", 5], ["ranhoa", 2], ["dongtuong", 1], ["linhgom", 2]],
+    theme: { floor: "#1f3438", floorAlt: "#1b2e33", crack: "#2f6a70", wall: "#2a4a4e", wallTop: "#43706f", wallSide: "#1e363a", light: "#8fe0e8", fog: "#03090b", accent: "#3fd6e0" },
+  },
+];
+
+// The dragon's floor, and the deepest the story goes before the lairs.
 export const BOSS_FLOOR = FLOORS.length;
-export const floorDef = (n) => FLOORS[Math.max(1, Math.min(FLOORS.length, n)) - 1];
+export const LAST_FLOOR = FLOORS.length + LAIRS.length;
+export const floorDef = (n) => [...FLOORS, ...LAIRS][Math.max(1, Math.min(LAST_FLOOR, n)) - 1];
+// Lairs open when the dragon has fallen; the depths above open one by one.
+export const floorOpen = (state, n) => (n > BOSS_FLOOR ? state.bossDefeated && n <= LAST_FLOOR : n >= 1 && n <= Math.max(1, state.maxFloor));
+// The depth a floor scales like.
+export const floorTier = (n) => (n > 0 ? floorDef(n).tier ?? floorDef(n).n : 0);

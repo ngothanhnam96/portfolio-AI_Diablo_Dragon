@@ -177,6 +177,12 @@ body.bigmap #minimap { width: min(420px, 60vw); height: min(420px, 60vw); }
 .toast.bad { border-color: var(--bad); }
 .toast.quy { border-color: var(--r-quy); color: var(--r-quy); }
 .toast.than { border-color: var(--r-than); color: var(--r-than); font-weight: 600; }
+.toast.bo { border-color: #4fd67a; color: #4fd67a; font-weight: 600; }
+.tip-set { margin: 8px 0 0; border-top: 1px solid var(--line); padding-top: 6px; }
+.tip-set b { color: #4fd67a; }
+.tip .tip-set li { color: var(--muted); }
+.tip .tip-set li.on { color: #8ff0ae; }
+.tip .tip-set ul + ul { margin-top: 4px; }
 @keyframes toastIn { from { opacity: 0; transform: translateY(6px); } }
 .banner { position: absolute; left: 50%; top: 26%; transform: translate(-50%, -10px); text-align: center; opacity: 0; transition: opacity 0.6s, transform 0.6s; width: min(720px, 92vw); }
 .banner.on { opacity: 1; transform: translate(-50%, 0); }
