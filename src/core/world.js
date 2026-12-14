@@ -4,7 +4,8 @@
 // randomness comes from state.rng, so the same seed and the same inputs replay the same game.
 // The UI only reads state and drains state.events (hits, deaths, pickups, sounds to play).
 
-import { AGGRO_RANGE, BOSS_PATTERNS, bossPhase, BOSS_PHASES, choosePattern, decide } from "./ai.js";
+import { AGGRO_RANGE, bossPhase, choosePattern, decide } from "./ai.js";
+import { BOSSES } from "./bosses.js";
 import { CLASSES, MAX_LEVEL, MAX_RANK, rankMult, skillCost, skillUnlocked, xpToNext } from "./classes.js";
 import { generateFloor } from "./dungeon.js";
 import { BOSS_FLOOR, floorDef } from "./floors.js";
@@ -76,6 +77,8 @@ export function createGame({ seed = 1, classId = "lactuong", name = "" } = {}) {
     visionT: 0,
     vendor: { visit: 0, stock: [] },
     bossDefeated: false,
+    slain: [],
+    lastBoss: null,
     phase: "play",
     deadT: 0,
     victoryT: 0,
@@ -184,10 +187,7 @@ export function enterFloor(state, n) {
       spawnMonster(state, pack.type, spot.x, spot.y, k === 0 ? pack.elite : []);
     }
   }
-  if (state.map.boss) {
-    const b = spawnMonster(state, "xichdiem", state.map.boss.x, state.map.boss.y, []);
-    b.boss = { phase: 1, cds: {}, gcd: 1.5, invuln: 0, awake: false, enraged: false };
-  }
+  if (state.map.boss) spawnBoss(state, floorDef(n).boss, state.map.boss.x, state.map.boss.y);
   for (const c of state.map.chests) state.chests.push({ id: uid(state, "c"), x: c.x, y: c.y, opened: false });
   const portal = state.map.decor.find((d) => d.kind === "portal");
   if (portal) state.exits.push({ id: "portal", kind: "portal", x: portal.x, y: portal.y });
@@ -244,6 +244,12 @@ export function spawnMonster(state, type, x, y, affixes = [], extra = {}) {
   return m;
 }
 
+export function spawnBoss(state, type, x, y) {
+  const b = spawnMonster(state, type, x, y, []);
+  b.boss = { phase: 1, cds: {}, gcd: 1.5, invuln: 0, awake: false, enraged: false };
+  return b;
+}
+
 // ---- the step ------------------------------------------------------------------------------
 
 export const EMPTY_INPUT = Object.freeze({});
@@ -268,7 +274,7 @@ export function step(state, dt, input = EMPTY_INPUT) {
   if (state.visionT <= 0) { updateVision(state); state.visionT = 0.1; }
   if (state.victoryT > 0) {
     state.victoryT -= dt;
-    if (state.victoryT <= 0) emit(state, { k: "victory" });
+    if (state.victoryT <= 0) emit(state, { k: "victory", boss: state.lastBoss });
   }
   if (h.hp <= 0 && !h.dead) heroDies(state);
   return state;
@@ -702,7 +708,9 @@ function killMonster(state, m) {
   });
   dropLoot(state, m.x, m.y, drops);
   if (m.boss) {
-    state.bossDefeated = true;
+    if (m.type === "xichdiem") state.bossDefeated = true;
+    if (!state.slain.includes(m.type)) state.slain.push(m.type);
+    state.lastBoss = m.type;
     state.record.bossKills += 1;
     state.victoryT = 2.5;
     state.exits.push({ id: "exit", kind: "portal", x: m.x, y: m.y });
@@ -991,22 +999,23 @@ function separate(state) {
   }
 }
 
-// ---- Xích Diệm ----------------------------------------------------------------------------
+// ---- bosses -------------------------------------------------------------------------------
 
 function wakeBoss(state, m) {
   if (m.boss.awake) return;
   m.boss.awake = true;
   m.aggro = true;
   m.boss.gcd = 1.6;
-  emit(state, { k: "bossWake", name: MONSTERS.xichdiem.name, title: MONSTERS.xichdiem.title });
+  emit(state, { k: "bossWake", name: MONSTERS[m.type].name, title: MONSTERS[m.type].title });
 }
 
 function tickBoss(state, m, dt) {
   const h = state.hero;
   const b = m.boss;
+  const def = BOSSES[m.type];
   const d = dist(m, h);
   if (!b.awake) {
-    if (!h.dead && d < 9.5) wakeBoss(state, m);
+    if (!h.dead && d < def.wake) wakeBoss(state, m);
     else return;
   }
   const phase = bossPhase(m.hp / m.stats.maxHp);
@@ -1016,8 +1025,8 @@ function tickBoss(state, m, dt) {
     m.action = null;
     b.gcd = 0.4;
     if (phase === 3) b.enraged = true;
-    emit(state, { k: "phase", phase, name: BOSS_PHASES[phase - 1].name, x: m.x, y: m.y });
-    if (phase === 2) b.cds.summon = 0;
+    emit(state, { k: "phase", phase, name: def.phases[phase - 1], text: def.phaseText[phase - 1], x: m.x, y: m.y });
+    if (phase === 2) for (const [id, p] of Object.entries(def.patterns)) if (p.kind === "summon") b.cds[id] = 0;
   }
   const haste = b.enraged ? 1.35 : 1;
   for (const k of Object.keys(b.cds)) b.cds[k] -= dt * haste;
@@ -1031,64 +1040,76 @@ function tickBoss(state, m, dt) {
   if (h.dead) return;
   m.facing = angleTo(m, h);
   if (b.gcd <= 0) {
-    const id = choosePattern(state.rng, b.phase, d, b.cds);
+    const id = choosePattern(state.rng, b.phase, d, b.cds, def.patterns);
     if (id) { startBossPattern(state, m, id); return; }
   }
-  if (d > 2.4) {
+  if (d > def.reach) {
     const speed = m.stats.speed * (b.enraged ? 1.3 : 1) * (m.slowT > 0 ? 1 - m.slowPct : 1);
     moveMonsterToward(state, m, h, speed * dt, d);
   }
 }
 
 export function startBossPattern(state, m, id) {
-  const h = state.hero;
-  const p = BOSS_PATTERNS[id];
+  const p = BOSSES[m.type].patterns[id];
   const b = m.boss;
   b.cds[id] = p.cd;
   b.gcd = 0.7;
-  const angle = angleTo(m, h);
+  const angle = angleTo(m, state.hero);
   m.facing = angle;
   m.action = { kind: "boss", pattern: id, t: p.windup, angle };
-  const base = { dmg: m.stats.dmg, level: m.stats.level, src: m.id };
-  switch (id) {
-    case "bite":
-      addTelegraph(state, { ...base, shape: "cone", x: m.x, y: m.y, angle, range: p.range + m.r * 0.5, arc: p.arc, t: p.windup, mult: p.mult, element: "physical", look: "bite" });
-      break;
-    case "tail":
-      addTelegraph(state, { ...base, shape: "circle", x: m.x, y: m.y, r: p.radius, t: p.windup, mult: p.mult, element: "physical", knock: p.knock, look: "slam" });
-      break;
-    case "breath":
-      addTelegraph(state, { ...base, shape: "cone", x: m.x, y: m.y, angle, range: p.range, arc: p.arc, t: p.windup, mult: 0, element: "fire", look: "breath", then: { kind: "breath", duration: p.duration, mult: p.mult } });
-      break;
-    case "meteor":
+  BOSS_KINDS[p.kind].start?.(state, m, p, angle);
+  emit(state, { k: "bossCast", pattern: id, x: m.x, y: m.y });
+}
+
+// What every telegraph of a boss carries.
+const bossHit = (m, p) => ({ dmg: m.stats.dmg, level: m.stats.level, src: m.id, t: p.windup, mult: p.mult, element: p.element, look: p.look });
+
+// One entry per pattern kind: start() warns, resolve() (if any) acts when the wind-up ends.
+const BOSS_KINDS = {
+  cone: {
+    start(state, m, p, angle) {
+      addTelegraph(state, { ...bossHit(m, p), shape: "cone", x: m.x, y: m.y, angle, range: p.range + m.r * 0.5, arc: p.arc });
+    },
+  },
+  ring: {
+    start(state, m, p) {
+      addTelegraph(state, { ...bossHit(m, p), shape: "circle", x: m.x, y: m.y, r: p.radius, knock: p.knock });
+    },
+  },
+  breath: {
+    start(state, m, p, angle) {
+      addTelegraph(state, { ...bossHit(m, p), shape: "cone", x: m.x, y: m.y, angle, range: p.range, arc: p.arc, mult: 0, then: { kind: "breath", duration: p.duration, mult: p.mult } });
+    },
+  },
+  rain: {
+    start(state, m, p) {
+      const h = state.hero;
       for (let k = 0; k < p.count; k++) {
-        const off = k === 0 ? { x: 0, y: 0 } : { x: range(state.rng, -3, 3), y: range(state.rng, -3, 3) };
+        const off = k === 0 ? { x: 0, y: 0 } : { x: range(state.rng, -p.spread, p.spread), y: range(state.rng, -p.spread, p.spread) };
         const x = h.x + off.x;
         const y = h.y + off.y;
         if (!floorAt(state.map, x, y)) continue;
-        addTelegraph(state, { ...base, shape: "circle", x, y, r: p.radius, t: p.windup + k * 0.12, mult: p.mult, element: "fire", look: "meteor" });
+        addTelegraph(state, { ...bossHit(m, p), shape: "circle", x, y, r: p.radius, t: p.windup + k * 0.12 });
       }
-      break;
-    case "nova":
-      addTelegraph(state, { ...base, shape: "circle", x: m.x, y: m.y, r: p.radius, t: p.windup, mult: p.mult, element: "fire", look: "nova" });
-      break;
-    default:
-      break;
-  }
-  emit(state, { k: "bossCast", pattern: id, x: m.x, y: m.y });
-}
+    },
+  },
+  summon: {
+    resolve(state, m, p) {
+      for (let k = 0; k < p.count; k++) {
+        const spot = scatter(state, m.x, m.y, 2.5, MONSTERS[p.type].r);
+        const w = spawnMonster(state, p.type, spot.x, spot.y, [], { minionOf: m.id, summoned: true });
+        w.aggro = true;
+      }
+      emit(state, { k: "summon", x: m.x, y: m.y });
+    },
+  },
+};
 
 function resolveBossAction(state, m) {
   const a = m.action;
   m.action = null;
-  if (a.pattern === "summon") {
-    for (let k = 0; k < BOSS_PATTERNS.summon.count; k++) {
-      const spot = scatter(state, m.x, m.y, 2.5, MONSTERS.matroi.r);
-      const w = spawnMonster(state, "matroi", spot.x, spot.y, [], { minionOf: m.id, summoned: true });
-      w.aggro = true;
-    }
-    emit(state, { k: "summon", x: m.x, y: m.y });
-  }
+  const p = BOSSES[m.type].patterns[a.pattern];
+  BOSS_KINDS[p.kind].resolve?.(state, m, p);
 }
 
 // ---- telegraphs, fields, projectiles, traps -------------------------------------------------

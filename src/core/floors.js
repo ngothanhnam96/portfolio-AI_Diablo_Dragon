@@ -50,7 +50,7 @@ export const FLOORS = [
     packs: [1, 1],
     eliteChance: 0.5,
     eliteAffixes: 2,
-    boss: true,
+    boss: "xichdiem",
     pool: [["linhgom", 3], ["ranhoa", 3], ["dongtuong", 2], ["phapsutro", 2]],
     theme: { floor: "#3a2220", floorAlt: "#321c1a", crack: "#7a240f", wall: "#552520", wallTop: "#77352a", wallSide: "#3d1a16", light: "#ff7040", fog: "#0d0403", accent: "#ff3d1a" },
   },

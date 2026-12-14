@@ -1,6 +1,7 @@
 // The isometric canvas renderer: floor, ground effects, depth-sorted walls and figures,
 // effects, darkness and torchlight, plus the minimap.
 
+import { BOSSES } from "../core/bosses.js";
 import { MONSTERS } from "../core/monsters.js";
 import { CLASSES } from "../core/classes.js";
 import { rarityById } from "../core/loot.js";
@@ -348,7 +349,7 @@ export function createRenderer(canvas, mini) {
       const boss = state.monsters.find((m) => m.boss && !m.dead);
       if (boss) {
         const s = toScreen(boss.x, boss.y, cam);
-        glow(ctx, s.x, s.y - 60, 180, "rgba(255,90,30,0.3)", 1);
+        glow(ctx, s.x, s.y - 60, 180, BOSSES[boss.type].glow, 1);
       }
       ctx.globalCompositeOperation = "source-over";
     }

@@ -2,6 +2,7 @@
 // The game itself is the simulation in src/core; this file only feeds it inputs and draws it.
 
 import { botInput } from "./core/autoplay.js";
+import { bossDef } from "./core/bosses.js";
 import { CLASSES, MAX_LEVEL, SKILL_LEVELS, skillCost, xpToNext } from "./core/classes.js";
 import { floorDef } from "./core/floors.js";
 import { dist, lineClear } from "./core/grid.js";
@@ -125,7 +126,7 @@ function onArrive() {
   const name = state.floor === 0 ? "Làng Đá Ong" : `Tầng ${state.floor} · ${floorDef(state.floor).name}`;
   $("floor-name").textContent = name;
   banner(name, state.floor === 0 ? "Nơi bắt đầu mọi chuyến đi" : floorDef(state.floor).intro);
-  setAmbience(state.floor === 0 ? "town" : state.floor === 4 ? "boss" : "cave");
+  setAmbience(state.floor === 0 ? "town" : floorDef(state.floor).boss ? "boss" : "cave");
   $("town-btn").disabled = state.floor === 0;
   cam.snap = true;
 }
@@ -401,8 +402,8 @@ function updateHud() {
   const boss = state.monsters.find((m) => m.boss && !m.dead && m.boss.awake);
   $("boss-bar").hidden = !boss;
   if (boss) {
-    $("boss-name").textContent = `${MONSTERS.xichdiem.name} — ${MONSTERS.xichdiem.title}`;
-    $("boss-phase").textContent = boss.boss.invuln > 0 ? "Bất khả xâm phạm" : ["", "Rồng Thức Giấc", "Cánh Lửa", "Cơn Thịnh Nộ"][boss.boss.phase];
+    $("boss-name").textContent = `${MONSTERS[boss.type].name} — ${MONSTERS[boss.type].title}`;
+    $("boss-phase").textContent = boss.boss.invuln > 0 ? "Bất khả xâm phạm" : bossDef(boss.type).phases[boss.boss.phase - 1];
     $("boss-fill").style.width = `${(boss.hp / boss.stats.maxHp) * 100}%`;
   }
   $("vignette").style.opacity = Math.max(fx.hurt * 0.8, h.hp < s.maxHp * 0.3 ? 0.45 + 0.15 * Math.sin(performance.now() / 200) : 0);
@@ -489,7 +490,7 @@ function handleEvents(events) {
       case "open": openPanel(e.panel); break;
       case "chest": sfx.door(); break;
       case "bossWake": sfx.roar(); banner(`${e.name}`, e.title); break;
-      case "phase": sfx.roar(); banner(e.name, e.phase === 2 ? "Rồng giương cánh lửa — coi chừng mưa thiên thạch!" : "Rồng nổi cơn thịnh nộ!"); break;
+      case "phase": sfx.roar(); banner(e.name, e.text); break;
       case "bossCast": if (e.pattern === "breath") sfx.fire(); break;
       case "shield": toast("Thần Chung bảo hộ", "good"); break;
       case "immune": break;

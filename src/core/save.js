@@ -3,6 +3,7 @@
 // Anything odd in a save (edited by hand, an old version, a broken item) is cleaned or dropped.
 
 import { CLASSES, MAX_LEVEL, MAX_RANK, skillUnlocked } from "./classes.js";
+import { BOSSES } from "./bosses.js";
 import { BOSS_FLOOR } from "./floors.js";
 import { EQUIP_SLOTS, itemProblems, itemSlotFits } from "./loot.js";
 import { createGame, enterFloor, enterTown, INVENTORY_SIZE, MAX_POTIONS, refreshStats, STASH_SIZE } from "./world.js";
@@ -35,6 +36,7 @@ export function serialize(state) {
     maxFloor: state.maxFloor,
     floor: state.floor,
     bossDefeated: state.bossDefeated,
+    slain: state.slain.slice(),
     vendorVisit: state.vendor.visit,
     options: { ...state.options },
     record: { ...state.record },
@@ -59,6 +61,9 @@ export function sanitize(raw) {
   const inventory = (Array.isArray(h.inventory) ? h.inventory : []).map(cleanItem).filter(Boolean).slice(0, INVENTORY_SIZE);
   const stash = (Array.isArray(raw.stash) ? raw.stash : []).map(cleanItem).filter(Boolean).slice(0, STASH_SIZE);
   const maxFloor = int(raw.maxFloor, 0, BOSS_FLOOR, 0);
+  // Saves from before there were several bosses only know whether the dragon fell.
+  const slain = new Set((Array.isArray(raw.slain) ? raw.slain : []).filter((id) => Object.hasOwn(BOSSES, id)));
+  if (raw.bossDefeated === true) slain.add("xichdiem");
   return {
     v: SAVE_VERSION,
     seed: int(raw.seed, 0, 0xffffffff, 1),
@@ -81,6 +86,7 @@ export function sanitize(raw) {
     maxFloor,
     floor: int(raw.floor, 0, maxFloor, 0),
     bossDefeated: raw.bossDefeated === true,
+    slain: [...slain],
     vendorVisit: int(raw.vendorVisit, 0, 1e6, 0),
     options: { pickupCommon: raw.options?.pickupCommon === true },
     record: {
@@ -101,6 +107,7 @@ export function restore(raw) {
   state.stash = save.stash;
   state.maxFloor = save.maxFloor;
   state.bossDefeated = save.bossDefeated;
+  state.slain = save.slain;
   state.vendor.visit = Math.max(0, save.vendorVisit - 1);
   state.options = save.options;
   state.record = save.record;

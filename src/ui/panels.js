@@ -2,6 +2,7 @@
 // (the hero's name) or from data goes through esc(). Buttons carry data-act / data-id;
 // main.js handles them with one delegated listener.
 
+import { bossDef } from "../core/bosses.js";
 import { CLASSES, MAX_RANK, rankMult, SKILL_LEVELS, skillCost, xpToNext } from "../core/classes.js";
 import { FLOORS } from "../core/floors.js";
 import { affixText, baseById, EQUIP_SLOTS, powerById, rarityById, SLOT_NAMES, WEAPON_TYPES } from "../core/loot.js";
@@ -233,17 +234,18 @@ export function deathPanel(state, lost) {
 
 export function victoryPanel(state) {
   const r = state.record;
+  const won = (bossDef(state.lastBoss) ?? bossDef("xichdiem")).victory;
   return `<div class="big-card victory">
     ${emberHtml(r.kills | 0, 34, "ember")}
-    <h2>Long Mạch Đã Thông</h2>
-    <p>Xích Diệm gục xuống. Tro đen tan khỏi vảy, và con rồng già nhắm mắt yên bình trong lòng núi.</p>
+    <h2>${esc(won.title)}</h2>
+    <p>${esc(won.text)}</p>
     <dl class="summary">
       <dt>Anh hùng</dt><dd>${esc(heroLabel(state.hero))} cấp ${state.hero.level}</dd>
       <dt>Hạ gục</dt><dd>${fmtInt(r.kills)}</dd>
       <dt>Ngã xuống</dt><dd>${fmtInt(r.deaths)} lần</dd>
       <dt>Thời gian</dt><dd>${fmtTime(r.playTime)}</dd>
     </dl>
-    <p class="muted">Kho báu của rồng nằm quanh bạn. Cổng vàng đưa bạn về làng.</p>
+    <p class="muted">${esc(won.note)}</p>
     <button class="btn wide" data-act="closeVictory" autofocus>Tiếp tục</button>
   </div>`;
 }
