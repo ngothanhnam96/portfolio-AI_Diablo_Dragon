@@ -11,7 +11,7 @@ import { restore, serialize, sanitize } from "./core/save.js";
 import { esc, fmtInt } from "./core/text.js";
 import {
   bindRightClick, buyItem, buyPotion, canCast, createGame, descend, dropItem, enterFloor, equipItem,
-  fromStash, gainXp, interactables, nearestInteractable, potionPrice, respawn, sellItem, spendSkillPoint,
+  fromStash, gainXp, interactables, isShielded, nearestInteractable, potionPrice, respawn, sellItem, spendSkillPoint,
   step, toStash, unequip,
 } from "./core/world.js";
 import { setAmbience, setVolume, sfx, unlockAudio } from "./ui/audio.js";
@@ -404,7 +404,7 @@ function updateHud() {
   $("boss-bar").hidden = !boss;
   if (boss) {
     $("boss-name").textContent = `${MONSTERS[boss.type].name} — ${MONSTERS[boss.type].title}`;
-    $("boss-phase").textContent = boss.boss.invuln > 0 ? "Bất khả xâm phạm" : bossDef(boss.type).phases[boss.boss.phase - 1];
+    $("boss-phase").textContent = isShielded(state, boss) ? "Bất khả xâm phạm — hạ những trái tim" : boss.boss.invuln > 0 ? "Bất khả xâm phạm" : bossDef(boss.type).phases[boss.boss.phase - 1];
     $("boss-fill").style.width = `${(boss.hp / boss.stats.maxHp) * 100}%`;
   }
   $("vignette").style.opacity = Math.max(fx.hurt * 0.8, h.hp < s.maxHp * 0.3 ? 0.45 + 0.15 * Math.sin(performance.now() / 200) : 0);
@@ -494,6 +494,7 @@ function handleEvents(events) {
       case "phase": sfx.roar(); banner(e.name, e.text); break;
       case "bossCast": if (e.pattern === "breath") sfx.fire(); break;
       case "shield": toast("Thần Chung bảo hộ", "good"); break;
+      case "lastStand": toast("Lạc Hồng giữ lại mạng ngươi!", "bo"); break;
       case "immune": break;
       case "death":
         sfx.death();

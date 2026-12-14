@@ -4,6 +4,9 @@
 //   breath  a cone that stays burning after it lands    rain   circles on and around the hero
 //   summon  calls `count` creatures of type `type`
 //   flood   the whole arena goes under; only `stones` circles of dry stone are safe
+//   split   copies of the boss appear and the real one hides among them
+//   roots   walls of root grow for `life` seconds
+// A boss with `hearts` cannot be hurt while any of its hearts still beats.
 // Timings are in seconds, distances in tiles.
 
 export const BOSSES = {
@@ -44,6 +47,45 @@ export const BOSSES = {
       geyser: { kind: "rain", phases: [1, 2, 3], maxDist: 14, cd: 5.5, weight: 2, windup: 1.1, mult: 0.9, radius: 1.3, count: 4, spread: 3, element: "water", look: "water" },
       flood: { kind: "flood", phases: [1, 2, 3], maxDist: 14, cd: 10, weight: 5, windup: 2.2, mult: 1.6, radius: 11, stones: 3, stone: 1.2, element: "water", look: "flood" },
       summon: { kind: "summon", phases: [2, 3], maxDist: 14, cd: 12, weight: 2, windup: 0.8, count: 3, type: "thuyquai" },
+    },
+  },
+  hotinh: {
+    wake: 9.5,
+    reach: 2.0,
+    glow: "rgba(230,110,200,0.12)",
+    phases: ["Hóa Hình", "Mê Hoặc", "Chín Đuôi"],
+    phaseText: ["", "Đừng nhìn vào mắt nó — chỉ tin cái bóng!", "Chín đuôi xòe ra!"],
+    victory: {
+      title: "Ảo Ảnh Đã Tan",
+      text: "Hồ Tinh hiện nguyên hình rồi tan thành sương. Mặt đầm lại phẳng lặng như chưa từng có gì.",
+      note: "Một món Bộ nằm lại trên đá. Cổng vàng đưa bạn về làng.",
+    },
+    patterns: {
+      claw: { kind: "cone", phases: [1, 2, 3], maxDist: 3.0, cd: 1.5, weight: 4, windup: 0.5, mult: 0.9, range: 2.8, arc: 1.5, element: "physical", look: "bite" },
+      split: { kind: "split", phases: [1, 2, 3], maxDist: 14, cd: 12, weight: 6, windup: 0.8, count: 3, type: "aohotinh" },
+      foxfire: { kind: "rain", phases: [1, 2, 3], maxDist: 14, cd: 5, weight: 3, windup: 1.1, mult: 0.9, radius: 1.2, count: 5, spread: 3, element: "fire", look: "meteor" },
+      charm: { kind: "ring", phases: [2, 3], maxDist: 7, cd: 8, weight: 3, windup: 1.1, mult: 0.5, radius: 6, knock: -3.5, element: "lightning", look: "charm" },
+      tails: { kind: "ring", phases: [3], maxDist: 4.5, cd: 6, weight: 3, windup: 0.9, mult: 1.3, radius: 4.2, knock: 2, element: "physical", look: "slam" },
+    },
+  },
+  moctinh: {
+    wake: 9.5,
+    reach: 99, // it never moves
+    glow: "rgba(150,220,70,0.22)",
+    hearts: { type: "timmoc", count: 3 },
+    phases: ["Rễ Ngầm", "Gai Độc", "Rừng Cuồng Nộ"],
+    phaseText: ["", "Ba trái tim mới đang đập!", "Cả khu rừng nổi giận!"],
+    victory: {
+      title: "Rừng Đã Ngủ",
+      text: "Mộc Tinh đổ xuống, rễ khô giòn. Long mạch được trả lại dòng chảy.",
+      note: "Một món Bộ nằm lại trên đá. Cổng vàng đưa bạn về làng.",
+    },
+    patterns: {
+      lash: { kind: "cone", phases: [1, 2, 3], maxDist: 7, cd: 2.6, weight: 4, windup: 0.8, mult: 1.0, range: 6, arc: 0.6, element: "physical", look: "slam" },
+      roots: { kind: "roots", phases: [1, 2, 3], maxDist: 14, cd: 9, weight: 4, windup: 1.2, lines: 3, length: 3, life: 7 },
+      thorns: { kind: "rain", phases: [1, 2, 3], maxDist: 14, cd: 5, weight: 3, windup: 1.1, mult: 0.9, radius: 1.2, count: 6, spread: 3.5, element: "physical", look: "spikes" },
+      burst: { kind: "ring", phases: [2, 3], maxDist: 5, cd: 6, weight: 3, windup: 1.0, mult: 1.3, radius: 4.6, knock: 2.5, element: "physical", look: "slam" },
+      summon: { kind: "summon", phases: [2, 3], maxDist: 14, cd: 12, weight: 2, windup: 0.8, count: 3, type: "moccon" },
     },
   },
 };

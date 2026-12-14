@@ -2,7 +2,7 @@
 // under the figure; figures are drawn upward from there. No image files anywhere.
 
 import { CLASSES } from "../core/classes.js";
-import { drawNguTinh, drawThuyQuai } from "./bossart.js";
+import { drawHoTinh, drawMocCon, drawMocTinh, drawNguTinh, drawRoot, drawThuyQuai, drawTimMoc } from "./bossart.js";
 import { heroLook } from "./look.js";
 import { TH, TW, WALL_H } from "./iso.js";
 
@@ -675,10 +675,16 @@ const MONSTER_DRAW = {
   xichdiem: drawXichDiem,
   thuyquai: drawThuyQuai,
   ngutinh: drawNguTinh,
+  moccon: drawMocCon,
+  hotinh: drawHoTinh,
+  aohotinh: drawHoTinh,
+  moctinh: drawMocTinh,
+  timmoc: drawTimMoc,
 };
+export { drawRoot };
 
 // Height (px above the ground point) for health bars and name labels.
-export const MONSTER_HEIGHT = { linhgom: 56, doitro: 44, ranhoa: 36, dongtuong: 80, phapsutro: 58, matroi: 36, xichdiem: 150, thuyquai: 50, ngutinh: 120 };
+export const MONSTER_HEIGHT = { linhgom: 56, doitro: 44, ranhoa: 36, dongtuong: 80, phapsutro: 58, matroi: 36, xichdiem: 150, thuyquai: 50, ngutinh: 120, moccon: 46, hotinh: 110, aohotinh: 110, moctinh: 160, timmoc: 44 };
 
 // ---- scenery ------------------------------------------------------------------------------
 

@@ -12,6 +12,9 @@ export const MATERIALS = {
 // A set has its own colours whatever the piece, so a full set reads as one outfit.
 export const SET_MATERIALS = {
   phudong: { rank: 3, metal: "#5f6b78", dark: "#2f3742", bright: "#b9f08a", glow: "#4fd67a" },
+  dongson: { rank: 3, metal: "#2f8f84", dark: "#14524c", bright: "#f0cf7a", glow: "#4fe0c8" },
+  kimquy: { rank: 3, metal: "#b0a53a", dark: "#4f5a1c", bright: "#fff09a", glow: "#d8e04a" },
+  lachong: { rank: 3, metal: "#c8283a", dark: "#6a0f1c", bright: "#fff0e0", glow: "#ff6a7a" },
 };
 
 const piece = (item) => (item ? { base: item.base, ...(SET_MATERIALS[item.set] ?? MATERIALS[item.rarity] ?? MATERIALS.thuong) } : null);

@@ -44,6 +44,31 @@ export const MONSTERS = {
     ai: "boss", hp: 1700, dmg: [13, 18], armor: 28, speed: 1.7, range: 2.4, cd: 1.2, windup: 0.5,
     xp: 1100, gold: [200, 300], r: 1.2, pack: [1, 1], boss: true,
   },
+  moccon: {
+    name: "Mộc Con", desc: "Mầm cây ăn thịt mọc từ rễ mục.",
+    ai: "melee", hp: 28, dmg: [4, 7], armor: 8, speed: 2.2, range: 1.1, cd: 1.3, windup: 0.35,
+    xp: 14, gold: [1, 4], r: 0.34, pack: [2, 4],
+  },
+  aohotinh: {
+    name: "Hồ Tinh", desc: "Ảo ảnh: không có bóng.",
+    ai: "melee", hp: 34, dmg: [3, 5], armor: 0, speed: 2.4, range: 1.6, cd: 1.6, windup: 0.5,
+    xp: 1, gold: [0, 0], r: 0.6, pack: [1, 1],
+  },
+  timmoc: {
+    name: "Tim Mộc", desc: "Trái tim nuôi Mộc Tinh.",
+    ai: "idle", hp: 70, dmg: [1, 1], armor: 6, speed: 0.1, range: 0, cd: 9, windup: 0, // dmg is unused: it never attacks
+    xp: 8, gold: [0, 0], r: 0.45, pack: [1, 1],
+  },
+  hotinh: {
+    name: "Hồ Tinh", title: "Cáo Chín Đuôi Đầm Xác Cáo", desc: "Con cáo già biết hóa người, nay được tro đen gọi dậy.",
+    ai: "boss", hp: 1500, dmg: [12, 18], armor: 20, speed: 2.6, range: 2.2, cd: 1.1, windup: 0.45,
+    xp: 1100, gold: [200, 300], r: 0.95, pack: [1, 1], boss: true,
+  },
+  moctinh: {
+    name: "Mộc Tinh", title: "Cây Yêu Nghìn Năm", desc: "Cây chiên đàn hóa yêu, rễ ăn sâu vào long mạch.",
+    ai: "boss", hp: 1800, dmg: [13, 19], armor: 34, speed: 0.1, range: 3, cd: 1.4, windup: 0.6,
+    xp: 1100, gold: [200, 300], r: 1.35, pack: [1, 1], boss: true,
+  },
   xichdiem: {
     name: "Xích Diệm", title: "Hỏa Long Sa Đọa", desc: "Con rồng lửa từng giữ Long Mạch, nay bị tro đen nuốt chửng.",
     ai: "boss", hp: 1800, dmg: [14, 20], armor: 30, speed: 1.8, range: 2.4, cd: 1.2, windup: 0.5,

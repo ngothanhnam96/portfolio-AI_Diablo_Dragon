@@ -36,3 +36,9 @@ test("slain bosses are saved; old saves and junk are handled", () => {
   save.slain = ["xichdiem", "nobody", 7, "xichdiem", "constructor"];
   assert.deepEqual(restore(save).slain, ["xichdiem"]);
 });
+
+test("every creature has a complete stat line", () => {
+  for (const [id, def] of Object.entries(MONSTERS)) {
+    for (const key of ["hp", "armor", "speed", "range", "cd", "windup", "xp", "r"]) assert.ok(Number.isFinite(def[key]), `${id}.${key}`);
+  }
+});

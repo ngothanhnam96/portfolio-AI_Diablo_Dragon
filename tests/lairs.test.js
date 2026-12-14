@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { BOSS_FLOOR, floorOpen, LAIRS } from "../src/core/floors.js";
-import { fits, lineClear } from "../src/core/grid.js";
+import { fits, flood, lineClear } from "../src/core/grid.js";
 import { itemProblems, makeItem } from "../src/core/loot.js";
 import { MONSTERS } from "../src/core/monsters.js";
 import { makeRng } from "../src/core/rng.js";
 import { restore, serialize } from "../src/core/save.js";
 import { activeBonuses, SETS } from "../src/core/sets.js";
 import {
-  bossOf, createGame, descend, enterFloor, equipItem, heroHitMonster, insideShape, startBossPattern, step,
+  bossOf, createGame, descend, enterFloor, equipItem, heroHitMonster, heroTakeHit, insideShape, startBossPattern, step,
 } from "../src/core/world.js";
 import { heroLook } from "../src/ui/look.js";
 import { drawMonster } from "../src/ui/sprites.js";
@@ -147,18 +147,119 @@ test("every creature has a drawing of its own", () => {
   }
 });
 
-test("a geared hero can beat Ngư Tinh, and it leaves a set piece", () => {
+for (const f of LAIRS) test(`a geared hero of each class can clear ${f.name}, and the demon leaves a set piece`, () => {
   for (const classId of ["lactuong", "phapsu", "xathu"]) {
     const s = createGame({ seed: 1, classId });
     levelTo(s, 14);
     kitOut(s, 14);
     s.hero.potions = 12;
     s.bossDefeated = true;
-    enterFloor(s, 5);
+    enterFloor(s, f.n);
     let won = false;
     runBot(s, { seconds: 600, stop: (_, events) => (won ||= events.some((e) => e.k === "victory")) });
-    assert.ok(won, `${classId} lost (${s.phase})`);
-    assert.ok(s.slain.includes("ngutinh"));
-    if (classId === "lactuong") assert.ok([...s.drops.map((d) => d.item), ...s.hero.inventory].some((i) => i?.set === "phudong"));
+    assert.ok(won, `${classId} lost (${s.phase}), boss hp ${Math.round(bossOf(s)?.hp ?? 0)}`);
+    assert.ok(s.slain.includes(f.boss));
+    assert.ok([...s.drops.map((d) => d.item), ...s.hero.inventory].some((i) => i?.set), "a set piece");
   }
+});
+
+test("Hồ Tinh hides among copies: only the real one casts a shadow, and copies leave nothing", () => {
+  const { s, boss } = lair(6, 2);
+  startBossPattern(s, boss, "split");
+  boss.boss.gcd = 99;
+  for (let t = 0; t < 1.2; t += DT) step(s, DT, {});
+  const copies = s.monsters.filter((m) => m.decoy && !m.dead);
+  assert.equal(copies.length, 3);
+  assert.ok(copies.every((c) => fits(s.map, c.x, c.y, c.r) && !c.boss));
+  const paint = (m) => { const { ctx, text } = recorder(); drawMonster(ctx, 0, 0, { ...m, action: null, hitFlash: 0 }, 0); return text(); };
+  const shadows = (log) => (log.match(/rgba\(0,0,0,/g) ?? []).length;
+  assert.equal(shadows(paint({ ...boss, facing: 0 })) - shadows(paint({ ...copies[0], facing: 0 })), 1);
+  const before = s.drops.length;
+  for (const c of copies) { c.hp = 1; heroHitMonster(s, c, 1); assert.ok(c.dead); }
+  assert.equal(s.drops.length, before);
+});
+
+test("Mộc Tinh cannot be hurt while a heart beats, and grows new ones each phase", () => {
+  const { s, boss } = lair(7, 3);
+  boss.boss.awake = false;
+  step(s, DT, {});
+  const hearts = () => s.monsters.filter((m) => m.type === "timmoc" && !m.dead);
+  assert.equal(hearts().length, 3);
+  assert.ok(hearts().every((h) => fits(s.map, h.x, h.y, h.r)));
+  const hp = boss.hp;
+  heroHitMonster(s, boss, 5);
+  assert.equal(boss.hp, hp);
+  for (const h of hearts()) { h.hp = 1; heroHitMonster(s, h, 1); }
+  heroHitMonster(s, boss, 5);
+  assert.ok(boss.hp < hp);
+  boss.hp = boss.stats.maxHp * 0.6;
+  step(s, DT, {});
+  assert.equal(boss.boss.phase, 2);
+  assert.equal(hearts().length, 3);
+  assert.deepEqual([boss.x, boss.y], [s.map.boss.x, s.map.boss.y], "it never moves");
+});
+
+test("root walls never cut any floor off, and wither after a while", () => {
+  for (let seed = 1; seed <= 25; seed++) {
+    const { s, boss } = lair(7, seed);
+    const floor = () => s.map.tiles.reduce((a, b) => a + b, 0);
+    const open = floor();
+    startBossPattern(s, boss, "roots");
+    boss.stunT = 99;
+    boss.boss.gcd = 99;
+    for (let t = 0; t < 1.4; t += DT) step(s, DT, {});
+    assert.ok(s.roots.length > 0, `seed ${seed}`);
+    assert.equal(floor(), open - s.roots.length);
+    const reach = flood(s.map, Math.floor(s.hero.x), Math.floor(s.hero.y));
+    assert.equal(reach.reduce((a, b) => a + b, 0), floor(), `seed ${seed}: something is cut off`);
+    assert.ok(fits(s.map, s.hero.x, s.hero.y, s.hero.r), "not on top of the hero");
+    for (let t = 0; t < 7.5; t += DT) step(s, DT, {});
+    assert.equal(floor(), open);
+  }
+});
+
+test("Đông Sơn: every third skill is cast again", () => {
+  const s = createGame({ seed: 4, classId: "phapsu" });
+  s.bossDefeated = true;
+  levelTo(s, 12);
+  for (const p of ["mu", "ao", "gang", "hai"]) { give(s, "dongson", p); assert.ok(equipItem(s, `dongson-${p}`).ok); }
+  enterFloor(s, 5);
+  s.monsters = [];
+  let casts = 0;
+  for (let k = 0; k < 3; k++) {
+    s.hero.busy = 0;
+    s.hero.res = s.hero.stats.maxRes;
+    step(s, DT, { cast: { slot: 0, x: s.hero.x + 3, y: s.hero.y } });
+    for (let t = 0; t < 0.6; t += DT) { step(s, DT, {}); }
+    casts += s.events.splice(0).filter((e) => e.k === "cast").length;
+  }
+  assert.equal(casts, 4);
+});
+
+test("Kim Quy: arrows pierce one more, and Mưa Tên turns off walls", () => {
+  const s = createGame({ seed: 4, classId: "xathu" });
+  levelTo(s, 12);
+  for (const p of ["mu", "giap", "gang", "hai"]) { give(s, "kimquy", p); assert.ok(equipItem(s, `kimquy-${p}`).ok); }
+  enterFloor(s, 1);
+  s.monsters = [];
+  s.hero.ranks = [1, 1, 1, 1];
+  step(s, DT, { cast: { slot: 1, x: s.hero.x - 5, y: s.hero.y } });
+  assert.ok(s.projectiles.every((p) => p.pierce === 1 && p.bounce === 2));
+  const arrow = s.projectiles[2];
+  let turned = false;
+  for (let t = 0; t < 0.9 && !turned; t += DT) { step(s, DT, {}); turned = arrow.vx > 0; }
+  assert.ok(turned, "it came back off the wall");
+});
+
+test("Lạc Hồng: one killing blow a floor is survived", () => {
+  const s = createGame({ seed: 4 });
+  levelTo(s, 12);
+  for (const p of ["cha", "me", "trung"]) { give(s, "lachong", p); assert.ok(equipItem(s, `lachong-${p}`).ok); }
+  assert.deepEqual(s.hero.stats.bonuses, ["lachong2", "lachong3"]);
+  enterFloor(s, 1);
+  heroTakeHit(s, 1e6, "water", 1);
+  assert.ok(s.hero.hp > 0 && !s.hero.dead);
+  s.hero.iframes = 0;
+  heroTakeHit(s, 1e6, "water", 1);
+  assert.ok(s.hero.dead);
 });

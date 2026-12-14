@@ -9,7 +9,7 @@ import { BOSSES } from "./bosses.js";
 import { CLASSES, MAX_LEVEL, MAX_RANK, rankMult, skillCost, skillUnlocked, xpToNext } from "./classes.js";
 import { generateFloor } from "./dungeon.js";
 import { BOSS_FLOOR, floorDef, floorOpen, floorTier, LAST_FLOOR } from "./floors.js";
-import { angleDiff, angleTo, clamp, dist, fits, floorAt, isFloor, lineClear, moveCircle } from "./grid.js";
+import { angleDiff, angleTo, clamp, dist, fits, flood, floorAt, FLOOR, idx, isFloor, lineClear, moveCircle, WALL } from "./grid.js";
 import { EQUIP_SLOTS, itemSlotFits, makeItem, rollDrops } from "./loot.js";
 import { MONSTERS, monsterStats } from "./monsters.js";
 import { pickSetPiece, setById } from "./sets.js";
@@ -69,6 +69,7 @@ export function createGame({ seed = 1, classId = "lactuong", name = "" } = {}) {
     fields: [],
     traps: [],
     telegraphs: [],
+    roots: [],
     drops: [],
     chests: [],
     exits: [],
@@ -111,6 +112,9 @@ function resetHeroRuntime(h, full) {
   h.order = null;
   h.path = null;
   h.dash = null;
+  h.echo = null;
+  h.casts = 0;
+  h.lastStand = false;
   h.iframes = 0;
   h.potionCd = 0;
   h.shield = h.shield ?? 0;
@@ -134,6 +138,7 @@ function clearLevel(state) {
   state.fields = [];
   state.traps = [];
   state.telegraphs = [];
+  state.roots = [];
   state.drops = [];
   state.chests = [];
   state.exits = [];
@@ -269,6 +274,7 @@ export function step(state, dt, input = EMPTY_INPUT) {
   tickFields(state, dt);
   tickTraps(state, dt);
   tickTelegraphs(state, dt);
+  tickRoots(state, dt);
   pickupDrops(state);
   state.monsters = state.monsters.filter((m) => !m.dead || (m.deathT += dt) < 1.2);
   state.visionT -= dt;
@@ -293,6 +299,14 @@ function tickHero(state, dt) {
   h.hurtT = Math.max(0, h.hurtT - dt);
   h.buffs = h.buffs.filter((b) => (b.t -= dt) > 0);
   h.res = clamp(h.res + s.resRegen * dt, 0, s.maxRes);
+  if (h.echo && (h.echo.t -= dt) <= 0) {
+    const e = h.echo;
+    h.echo = null;
+    if (!h.dead) {
+      emit(state, { k: "cast", skill: e.sk.id, x: h.x, y: h.y, tx: e.x, ty: e.y, cls: h.classId, angle: e.angle });
+      runSkill(state, e.sk, e.rank, e.mult, e.x, e.y, e.angle);
+    }
+  }
   if (state.floor === 0) h.hp = Math.min(s.maxHp, h.hp + s.maxHp * 0.25 * dt);
   if (h.dash) {
     const d = h.dash;
@@ -515,7 +529,15 @@ export function castSkill(state, slot, x, y) {
   h.path = null;
   if (h.stats.powers.includes("phongvan")) h.buffs.push({ id: "phongvan", t: 2, speedPct: 0.25 });
   emit(state, { k: "cast", skill: sk.id, x: h.x, y: h.y, tx: x, ty: y, cls: h.classId, angle });
+  runSkill(state, sk, rank, mult, x, y, angle);
+  // Đông Sơn, four pieces: the drum answers every third skill.
+  if (h.stats.bonuses.includes("dongson4") && ++h.casts % 3 === 0) h.echo = { t: 0.35, sk, rank, mult, x, y, angle };
+  return true;
+}
 
+// What a skill does once it has been paid for.
+function runSkill(state, sk, rank, mult, x, y, angle) {
+  const h = state.hero;
   switch (sk.kind) {
     case "melee": {
       const hits = meleeArc(state, h.x, h.y, angle, sk.range, sk.arc, mult, sk.element ?? "physical", null);
@@ -569,7 +591,6 @@ export function castSkill(state, slot, x, y) {
     default:
       break;
   }
-  return true;
 }
 
 function clampToReach(state, h, x, y, maxD) {
@@ -604,7 +625,8 @@ function fireHeroProjectiles(state, angle, spec, mult) {
       life: spec.range / spec.speed,
       mult,
       element: spec.element ?? "physical",
-      pierce: spec.pierce ?? 0,
+      pierce: (spec.pierce ?? 0) + (h.stats.bonuses.includes("kimquy2") ? 1 : 0),
+      bounce: spec.id === "muaten" && h.stats.bonuses.includes("kimquy4") ? 2 : 0,
       explode: spec.explode ?? 0,
       look: spec.look ?? "bolt",
       hit: [],
@@ -635,7 +657,7 @@ function aoeOnFoes(state, x, y, radius, mult, element = "physical", fx = {}) {
     if (d > radius + m.r) continue;
     if (!lineClear(state.map, x, y, m.x, m.y)) continue;
     heroHitMonster(state, m, mult, element, fx);
-    if (fx.knock && !m.boss && !m.dead) {
+    if (fx.knock && !m.boss && !m.fixed && !m.dead) {
       const a = Math.atan2(m.y - y, m.x - x);
       moveCircle(state.map, m, Math.cos(a) * fx.knock * (1 - d / (radius + 1)), Math.sin(a) * fx.knock * (1 - d / (radius + 1)), m.r);
     }
@@ -666,10 +688,13 @@ function castChain(state, sk, mult, x, y) {
 
 // ---- damage --------------------------------------------------------------------------------
 
+// A boss with hearts cannot be hurt while one still beats.
+export const isShielded = (state, m) => !!(m.boss && BOSSES[m.type].hearts && state.monsters.some((o) => !o.dead && o.minionOf === m.id && o.type === BOSSES[m.type].hearts.type));
+
 export function heroHitMonster(state, m, mult, element = "physical", fx = {}) {
   if (m.dead) return 0;
   const h = state.hero;
-  if (m.boss && (m.boss.invuln > 0 || !m.boss.awake)) {
+  if (m.boss && (m.boss.invuln > 0 || !m.boss.awake || isShielded(state, m))) {
     if (m.boss && !m.boss.awake) wakeBoss(state, m);
     emit(state, { k: "immune", x: m.x, y: m.y });
     return 0;
@@ -733,6 +758,8 @@ function killMonster(state, m) {
     state.victoryT = 2.5;
     state.exits.push({ id: "exit", kind: "portal", x: m.x, y: m.y });
     for (const o of state.monsters) if (!o.dead && o.summoned) killMonster(state, o);
+    for (const root of state.roots) state.map.tiles[idx(state.map, root.i, root.j)] = FLOOR;
+    state.roots = [];
   }
 }
 
@@ -782,6 +809,12 @@ export function heroTakeHit(state, raw, element, level, source) {
     h.shield = Math.round(h.stats.maxHp * 0.3);
     h.shieldCd = 45;
     emit(state, { k: "shield", x: h.x, y: h.y });
+  }
+  if (h.hp <= 0 && h.stats.bonuses.includes("lachong3") && !h.lastStand) {
+    h.lastStand = true;
+    h.hp = Math.round(h.stats.maxHp * 0.3);
+    h.iframes = 1.5;
+    emit(state, { k: "lastStand", x: h.x, y: h.y });
   }
   if (h.hp <= 0) heroDies(state);
   return amount;
@@ -1002,8 +1035,8 @@ function separate(state) {
       const push = (min - d) / 2;
       const ux = dx / d;
       const uy = dy / d;
-      if (!A.boss) moveCircle(state.map, A, -ux * push, -uy * push, A.r);
-      if (!B.boss) moveCircle(state.map, B, ux * push, uy * push, B.r);
+      if (!A.boss && !A.fixed) moveCircle(state.map, A, -ux * push, -uy * push, A.r);
+      if (!B.boss && !B.fixed) moveCircle(state.map, B, ux * push, uy * push, B.r);
     }
     const dx = A.x - h.x;
     const dy = A.y - h.y;
@@ -1011,7 +1044,7 @@ function separate(state) {
     const d2 = dx * dx + dy * dy;
     if (d2 < min * min && d2 > 0) {
       const d = Math.sqrt(d2);
-      if (A.boss) moveCircle(state.map, h, (-dx / d) * (min - d), (-dy / d) * (min - d));
+      if (A.boss || A.fixed) moveCircle(state.map, h, (-dx / d) * (min - d), (-dy / d) * (min - d));
       else moveCircle(state.map, A, (dx / d) * (min - d), (dy / d) * (min - d), A.r);
     }
   }
@@ -1024,7 +1057,29 @@ function wakeBoss(state, m) {
   m.boss.awake = true;
   m.aggro = true;
   m.boss.gcd = 1.6;
+  growHearts(state, m);
   emit(state, { k: "bossWake", name: MONSTERS[m.type].name, title: MONSTERS[m.type].title });
+}
+
+// Fresh hearts around the boss, at the start of the fight and of every phase.
+function growHearts(state, m) {
+  const spec = BOSSES[m.type].hearts;
+  if (!spec || isShielded(state, m)) return;
+  m.burn = null;
+  const turn = next(state.rng) * Math.PI * 2;
+  for (let k = 0; k < spec.count; k++) {
+    let spot = null;
+    for (let tries = 0; tries < 30 && !spot; tries++) {
+      const a = turn + (k * Math.PI * 2) / spec.count + range(state.rng, -0.5, 0.5);
+      const d = range(state.rng, 3.5, 5.5);
+      const x = m.x + Math.cos(a) * d;
+      const y = m.y + Math.sin(a) * d;
+      if (fits(state.map, x, y, MONSTERS[spec.type].r) && lineClear(state.map, m.x, m.y, x, y)) spot = { x, y };
+    }
+    spot ??= scatter(state, m.x, m.y, 4, MONSTERS[spec.type].r);
+    const heart = spawnMonster(state, spec.type, spot.x, spot.y, [], { minionOf: m.id, summoned: true, fixed: true });
+    heart.aggro = true;
+  }
 }
 
 function tickBoss(state, m, dt) {
@@ -1043,6 +1098,7 @@ function tickBoss(state, m, dt) {
     m.action = null;
     b.gcd = 0.4;
     if (phase === 3) b.enraged = true;
+    growHearts(state, m);
     emit(state, { k: "phase", phase, name: def.phases[phase - 1], text: def.phaseText[phase - 1], x: m.x, y: m.y });
     if (phase === 2) for (const [id, p] of Object.entries(def.patterns)) if (p.kind === "summon") b.cds[id] = 0;
   }
@@ -1117,6 +1173,47 @@ const BOSS_KINDS = {
       addTelegraph(state, { ...bossHit(m, p), shape: "flood", x: m.x, y: m.y, r: p.radius, safe: dryStones(state, m, p) });
     },
   },
+  split: {
+    resolve(state, m, p) {
+      for (const o of state.monsters) if (o.type === p.type && o.minionOf === m.id) { o.dead = true; o.deathT = 9; }
+      const spots = [{ x: m.x, y: m.y }];
+      for (let tries = 0; tries < 80 && spots.length <= p.count; tries++) {
+        const a = next(state.rng) * Math.PI * 2;
+        const d = range(state.rng, 3, 5);
+        const x = state.hero.x + Math.cos(a) * d;
+        const y = state.hero.y + Math.sin(a) * d;
+        if (fits(state.map, x, y, m.r) && spots.every((s) => Math.hypot(x - s.x, y - s.y) > 2.2)) spots.push({ x, y });
+      }
+      // The real one takes any of the places; its copies take the rest.
+      const [mine] = spots.splice(int(state.rng, 0, spots.length - 1), 1);
+      m.x = mine.x;
+      m.y = mine.y;
+      for (const s of spots) {
+        const copy = spawnMonster(state, p.type, s.x, s.y, [], { minionOf: m.id, summoned: true, decoy: true });
+        copy.aggro = true;
+      }
+      emit(state, { k: "summon", x: m.x, y: m.y });
+    },
+  },
+  roots: {
+    start(state, m, p) {
+      const h = state.hero;
+      const tiles = [];
+      for (let line = 0; line < p.lines; line++) {
+        const a = next(state.rng) * Math.PI * 2;
+        const d = range(state.rng, 1.8, 3.5);
+        const i = Math.floor(h.x + Math.cos(a) * d);
+        const j = Math.floor(h.y + Math.sin(a) * d);
+        const across = Math.abs(Math.cos(a)) > Math.abs(Math.sin(a)) ? { i: 0, j: 1 } : { i: 1, j: 0 };
+        for (let k = 0; k < p.length; k++) tiles.push({ i: i + across.i * (k - 1), j: j + across.j * (k - 1) });
+      }
+      m.action.tiles = tiles.filter((t) => isFloor(state.map, t.i, t.j));
+      for (const t of m.action.tiles) addTelegraph(state, { shape: "circle", x: t.i + 0.5, y: t.j + 0.5, r: 0.5, t: p.windup, mult: 0, look: "root", src: m.id });
+    },
+    resolve(state, m, p, a) {
+      for (const t of a.tiles) growRoot(state, t.i, t.j, p.life);
+    },
+  },
   summon: {
     resolve(state, m, p) {
       for (let k = 0; k < p.count; k++) {
@@ -1128,6 +1225,33 @@ const BOSS_KINDS = {
     },
   },
 };
+
+// One tile of root wall. It never grows on a body, and never cuts any floor off.
+export function growRoot(state, i, j, life) {
+  const map = state.map;
+  if (!isFloor(map, i, j)) return false;
+  const cx = i + 0.5;
+  const cy = j + 0.5;
+  const bodies = [state.hero, ...state.monsters.filter((o) => !o.dead)];
+  if (bodies.some((o) => Math.abs(o.x - cx) < o.r + 0.6 && Math.abs(o.y - cy) < o.r + 0.6)) return false;
+  map.tiles[idx(map, i, j)] = WALL;
+  const reach = flood(map, Math.floor(state.hero.x), Math.floor(state.hero.y));
+  if (map.tiles.some((tile, k) => tile === FLOOR && !reach[k])) {
+    map.tiles[idx(map, i, j)] = FLOOR;
+    return false;
+  }
+  state.roots.push({ i, j, t: life });
+  return true;
+}
+
+function tickRoots(state, dt) {
+  state.roots = state.roots.filter((root) => {
+    root.t -= dt;
+    if (root.t > 0) return true;
+    state.map.tiles[idx(state.map, root.i, root.j)] = FLOOR;
+    return false;
+  });
+}
 
 // Dry stones for a flood. The first is always near the hero and in plain sight, so there is
 // a way out every time; the rest are scattered around.
@@ -1159,7 +1283,7 @@ function resolveBossAction(state, m) {
   const a = m.action;
   m.action = null;
   const p = BOSSES[m.type].patterns[a.pattern];
-  BOSS_KINDS[p.kind].resolve?.(state, m, p);
+  BOSS_KINDS[p.kind].resolve?.(state, m, p, a);
 }
 
 // ---- telegraphs, fields, projectiles, traps -------------------------------------------------
@@ -1231,6 +1355,7 @@ function tickProjectiles(state, dt) {
       p.x += (p.vx * dt) / steps;
       p.y += (p.vy * dt) / steps;
       if (!floorAt(state.map, p.x, p.y)) {
+        if (p.bounce > 0) { bounce(state.map, p, dt / steps); continue; }
         alive = false;
         burst(state, p);
         break;
@@ -1255,6 +1380,20 @@ function tickProjectiles(state, dt) {
     else if (p.life <= 0 && p.explode && !p.burst) burst(state, p);
   }
   state.projectiles = keep;
+}
+
+// Kim Quy, four pieces: an arrow that meets a wall turns off it, and may strike again.
+function bounce(map, p, dt) {
+  const x = p.x - p.vx * dt;
+  const y = p.y - p.vy * dt;
+  const hitX = !floorAt(map, p.x, y);
+  const hitY = !floorAt(map, x, p.y);
+  if (hitX || !hitY) p.vx = -p.vx;
+  if (hitY || !hitX) p.vy = -p.vy;
+  p.x = x;
+  p.y = y;
+  p.bounce -= 1;
+  p.hit = [];
 }
 
 function burst(state, p) {

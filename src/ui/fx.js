@@ -23,6 +23,8 @@ const LOOKS = {
   blood: ["#ff6a5a", "#c22a2a", "#6a0a0a"],
   gold: ["#fff3b0", "#ffd24a", "#b8860b"],
   heal: ["#e8ffe0", "#7aff8a", "#2a9a3a"],
+  charm: ["#ffe6f6", "#f07ac8", "#8a2a6a"],
+  root: ["#d8e89a", "#8aa83a", "#4a3a1a"],
   water: ["#eafcff", "#7fd8ee", "#2a7fa0"],
   flood: ["#eafcff", "#7fd8ee", "#2a7fa0"],
 };
@@ -142,6 +144,7 @@ export function fxFromEvents(fx, events, settings, low) {
       case "summoning":
         burst(fx, e.x, e.y, "spirit", n(10), { speed: 2, life: 0.7, up: 2 });
         break;
+      case "lastStand":
       case "shield":
         fx.rings.push({ x: e.x, y: e.y, r: 1.2, age: 0, life: 0.7, look: "gold" });
         break;

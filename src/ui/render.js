@@ -8,7 +8,7 @@ import { rarityById } from "../core/loot.js";
 import { isEdgeWall } from "../core/grid.js";
 import { TH, TW, WALL_H, toScreen, visibleTiles } from "./iso.js";
 import {
-  drawChest, drawDecor, drawDrop, drawHero, drawMonster, drawNpc, drawPillar, drawPortal, drawProjectile,
+  drawChest, drawDecor, drawDrop, drawHero, drawMonster, drawRoot, drawNpc, drawPillar, drawPortal, drawProjectile,
   drawStairs, drawWallBlock, flame, glow, MONSTER_HEIGHT, shade, shadow,
 } from "./sprites.js";
 import { LOOKS } from "./fx.js";
@@ -106,6 +106,7 @@ export function createRenderer(canvas, mini) {
     ctx.fillRect(0, 0, cam.w, cam.h);
 
     const vt = visibleTiles(cam, map);
+    const rootSet = new Set(state.roots.map((root) => root.j * map.w + root.i));
     const explored = state.explored;
     const visible = state.visible;
     const W = map.w;
@@ -114,7 +115,7 @@ export function createRenderer(canvas, mini) {
     for (let j = vt.j0; j <= vt.j1; j++) {
       for (let i = vt.i0; i <= vt.i1; i++) {
         const k = j * W + i;
-        if (map.tiles[k] !== 1 || !explored[k]) continue;
+        if ((map.tiles[k] !== 1 && !rootSet.has(k)) || !explored[k]) continue;
         const vis = visible[k] === 1;
         const hsh = tileHash(i, j);
         const dim = vis ? 1.12 : 0.5;
@@ -180,7 +181,7 @@ export function createRenderer(canvas, mini) {
     }
     for (const g of state.telegraphs) {
       const k = 1 - Math.max(0, g.t) / g.dur;
-      const warn = g.look === "breath" || g.look === "meteor" || g.look === "nova" ? "255,90,40" : g.look === "lightning" ? "150,190,255" : g.look === "water" ? "80,200,255" : "255,60,50";
+      const warn = g.look === "breath" || g.look === "meteor" || g.look === "nova" ? "255,90,40" : g.look === "lightning" ? "150,190,255" : g.look === "water" ? "80,200,255" : g.look === "charm" ? "240,110,200" : g.look === "root" || g.look === "spikes" ? "160,210,70" : "255,60,50";
       const pulse = 0.5 + 0.5 * Math.sin(t * 14);
       if (g.shape === "flood") {
         drawFlood(g, k, pulse);
@@ -243,7 +244,7 @@ export function createRenderer(canvas, mini) {
     for (let j = vt.j0; j <= vt.j1; j++) {
       for (let i = vt.i0; i <= vt.i1; i++) {
         const k = j * W + i;
-        if (map.tiles[k] === 1 || !explored[k] || !isEdgeWall(map, i, j)) continue;
+        if (map.tiles[k] === 1 || rootSet.has(k) || !explored[k] || !isEdgeWall(map, i, j)) continue;
         const key = i + j + 1;
         const front = key > hk && key - hk < 4.2 && Math.abs((i + 0.5 - h.x) - (j + 0.5 - h.y)) < 2.6;
         items.push({ key, kind: "wall", i, j, vis: visible[k] === 1, alpha: front ? 0.32 : 1 });
@@ -258,8 +259,9 @@ export function createRenderer(canvas, mini) {
     for (const c of state.chests) if (explored[Math.floor(c.y) * W + Math.floor(c.x)]) items.push({ key: c.x + c.y, kind: "chest", c });
     if (map.npcs) for (const n of map.npcs) items.push({ key: n.x + n.y, kind: "npc", n });
     for (const d of state.drops) if (visible[Math.floor(d.y) * W + Math.floor(d.x)]) items.push({ key: d.x + d.y - 0.2, kind: "drop", d });
-    for (const m of state.monsters) if (m.boss || visible[Math.floor(m.y) * W + Math.floor(m.x)]) items.push({ key: m.x + m.y, kind: "monster", m });
+    for (const m of state.monsters) if (m.boss || m.decoy || visible[Math.floor(m.y) * W + Math.floor(m.x)]) items.push({ key: m.x + m.y, kind: "monster", m });
     items.push({ key: hk, kind: "hero" });
+    for (const root of state.roots) items.push({ key: root.i + root.j + 1, kind: "root", root });
     for (const p of state.projectiles) items.push({ key: p.x + p.y, kind: "proj", p });
     items.sort((a, b) => a.key - b.key);
 
@@ -305,7 +307,7 @@ export function createRenderer(canvas, mini) {
           const m = it.m;
           const s = toScreen(m.x, m.y, cam);
           drawMonster(ctx, s.x, s.y, m, t);
-          if (!m.dead && !m.boss && (m.hp < m.stats.maxHp || m.elite || hoverId === m.id)) {
+          if (!m.dead && !m.boss && !m.decoy && (m.hp < m.stats.maxHp || m.elite || hoverId === m.id)) {
             const top = s.y - (MONSTER_HEIGHT[m.type] ?? 50) - 8;
             const w = m.elite ? 44 : 30;
             ctx.fillStyle = "rgba(0,0,0,0.7)";
@@ -327,6 +329,11 @@ export function createRenderer(canvas, mini) {
             ctx.fillStyle = CLASSES[h.classId].colors.body;
             ctx.fillRect(s.x - 16, s.y - 8, 32, 8);
           }
+          break;
+        }
+        case "root": {
+          const s = toScreen(it.root.i + 0.5, it.root.j + 0.5, cam);
+          drawRoot(ctx, s.x, s.y, it.root, t);
           break;
         }
         case "proj": {
@@ -532,8 +539,9 @@ export function createRenderer(canvas, mini) {
     if (map.npcs) for (const n of map.npcs) dot(n.x, n.y, "#f2e6c8", 3);
     for (const m of state.monsters) {
       if (m.dead) continue;
-      if (!m.boss && !state.visible[Math.floor(m.y) * map.w + Math.floor(m.x)]) continue;
-      dot(m.x, m.y, m.boss ? "#ff5a2a" : m.elite ? "#f2c94c" : "#d8432c", m.boss ? 5 : 2);
+      const big = m.boss || m.decoy;
+      if (!big && !state.visible[Math.floor(m.y) * map.w + Math.floor(m.x)]) continue;
+      dot(m.x, m.y, big ? "#ff5a2a" : m.elite ? "#f2c94c" : "#d8432c", big ? 5 : 2);
     }
     dot(hero.x, hero.y, "#ffffff", 3.2);
   }

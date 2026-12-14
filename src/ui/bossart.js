@@ -97,3 +97,135 @@ export function drawNguTinh(ctx, m, t, dir, wind) {
   if (wind) glow(ctx, 62, lift - 30, 30, "#7fe8ff", 0.8);
   if (b.phase >= 3) for (let k = 0; k < 3; k++) flame(ctx, -30 + k * 22, lift - 72, 6, t + k, ["#ffffff", "#9fe8ff", "#2f9fbf"]);
 }
+
+// Hồ Tinh. The copies (aohotinh) are painted the same, except that nothing false casts a shadow.
+export function drawHoTinh(ctx, m, t, dir, wind) {
+  const b = m.boss ?? { phase: 1 };
+  const lift = -6 - Math.sin(t * 3) * 2;
+  if (m.type === "hotinh") shadow(ctx, 0, 0, 46, 17, 0.55);
+  ctx.scale(dir, 1);
+  // Nine tails in a fan, each swaying on its own.
+  for (let k = 0; k < 9; k++) {
+    const a = -Math.PI * 0.95 + (k / 8) * Math.PI * 0.8 + Math.sin(t * 2.4 + k) * 0.07;
+    const len = 46 + (k % 2) * 10 + (b.phase >= 3 ? 14 : 0);
+    const ex = -20 + Math.cos(a) * len;
+    const ey = lift - 30 + Math.sin(a) * len;
+    ctx.strokeStyle = k % 2 ? "#a8643a" : "#c48a58";
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-18, lift - 24);
+    ctx.quadraticCurveTo((ex - 18) / 2 - 12, (ey + lift - 24) / 2 - 8, ex, ey);
+    ctx.stroke();
+    oval(ctx, b.phase >= 2 ? "#d86aa8" : "#e8d8c0", ex, ey, 4);
+  }
+  ctx.lineCap = "butt";
+  for (const x of [-20, -8, 10, 20]) shape(ctx, "#7a4a2a", [[x, lift - 18], [x + 7, lift - 18], [x + 5, 0], [x, 0]]);
+  oval(ctx, "#c48a58", -2, lift - 28, 28, 17);
+  oval(ctx, "#e8d8c0", 8, lift - 22, 14, 10);
+  // Head.
+  const hx = 26;
+  const hy = lift - 48 - (wind ? 5 : 0);
+  shape(ctx, "#c48a58", [[hx - 14, hy - 8], [hx - 10, hy - 30], [hx - 1, hy - 12]]);
+  shape(ctx, "#c48a58", [[hx + 1, hy - 12], [hx + 9, hy - 30], [hx + 14, hy - 8]]);
+  oval(ctx, "#c48a58", hx, hy, 16, 13);
+  shape(ctx, "#e8d8c0", [[hx + 4, hy - 1], [hx + 30, hy + 7], [hx + 6, hy + 11]]);
+  oval(ctx, "#3a1a20", hx + 29, hy + 7, 2.6);
+  shape(ctx, "#e0409a", [[hx + 2, hy - 6], [hx + 12, hy - 7], [hx + 8, hy - 2]]);
+  if (wind) glow(ctx, hx + 16, hy, 26, "#ff8ad0", 0.8);
+}
+
+export function drawMocCon(ctx, m, t, dir, wind) {
+  const sway = Math.sin(t * 6 + m.x) * (m.moving ? 3 : 1);
+  shadow(ctx, 0, 0, 12);
+  ctx.scale(dir, 1);
+  for (const x of [-9, -2, 5]) shape(ctx, "#4a3a1e", [[x, -10], [x + 5, -10], [x + 8, 0], [x - 3, 0]]);
+  shape(ctx, "#6b5228", [[-8, -8], [8, -8], [6 + sway, -30], [-6 + sway, -30]]);
+  oval(ctx, "#7aa02e", sway, -34, 12, 9);
+  oval(ctx, "#9ac83a", sway - 6, -40, 6, 4, -0.6);
+  oval(ctx, "#9ac83a", sway + 7, -40, 6, 4, 0.6);
+  oval(ctx, "#ffe27a", sway + 4, -22, 2.4);
+  if (wind) shape(ctx, "#6b5228", [[4, -20], [20, -30], [18, -22], [5, -15]]);
+}
+
+export function drawTimMoc(ctx, m, t) {
+  const beat = 1 + Math.max(0, Math.sin(t * 5 + m.x)) * 0.14;
+  shadow(ctx, 0, 0, 14);
+  ctx.strokeStyle = "#4a3a1e";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (const x of [-13, 0, 13]) { ctx.moveTo(x, 0); ctx.quadraticCurveTo(x * 0.6, -10, 0, -14); }
+  ctx.stroke();
+  glow(ctx, 0, -24, 26, "#c8ff5a", 0.6);
+  oval(ctx, "#7a1f34", -5 * beat, -28, 8 * beat, 9 * beat);
+  oval(ctx, "#7a1f34", 5 * beat, -28, 8 * beat, 9 * beat);
+  shape(ctx, "#7a1f34", [[-12 * beat, -25], [12 * beat, -25], [0, -10]]);
+  oval(ctx, "#e86a5a", -5, -31, 3, 4);
+}
+
+// Mộc Tinh: a sandalwood gone to rot, rooted where it stands.
+export function drawMocTinh(ctx, m, t, dir, wind) {
+  const b = m.boss ?? { phase: 1 };
+  shadow(ctx, 0, 0, 76, 28, 0.5);
+  ctx.scale(dir, 1);
+  ctx.strokeStyle = "#43321a";
+  ctx.lineCap = "round";
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * TAU + 0.3;
+    ctx.lineWidth = 11;
+    ctx.beginPath();
+    ctx.moveTo(0, -16);
+    ctx.quadraticCurveTo(Math.cos(a) * 30, -20 + Math.sin(a) * 8, Math.cos(a) * 66, 2 + Math.sin(a) * 22);
+    ctx.stroke();
+  }
+  // Trunk.
+  shape(ctx, "#5a4222", [[-30, -6], [30, -6], [18, -50], [24, -96], [-20, -100], [-16, -52]]);
+  shape(ctx, "#70542c", [[-16, -12], [2, -10], [-2, -90], [-14, -92]]);
+  // Branches and crown.
+  ctx.strokeStyle = "#4a361c";
+  for (const [x, y, w] of [[-58, -118, 12], [52, -126, 12], [-24, -144, 9], [22, -148, 9]]) {
+    ctx.lineWidth = w;
+    ctx.beginPath();
+    ctx.moveTo(0, -88);
+    ctx.quadraticCurveTo(x * 0.5, y + 30, x, y);
+    ctx.stroke();
+  }
+  ctx.lineCap = "butt";
+  const leaf = b.phase >= 3 ? ["#a8422a", "#c8682a"] : b.phase >= 2 ? ["#6a7a24", "#9a9a2e"] : ["#476a26", "#6a9030"];
+  [[-58, -122, 24], [52, -130, 24], [-24, -150, 20], [22, -154, 20], [0, -124, 28]].forEach(([x, y, r], k) => {
+    oval(ctx, leaf[0], x, y + Math.sin(t * 1.5 + k) * 2, r, r * 0.66);
+    oval(ctx, leaf[1], x - 6, y - 6 + Math.sin(t * 1.5 + k) * 2, r * 0.6, r * 0.4);
+  });
+  // Face.
+  const gape = wind ? 14 : 7;
+  oval(ctx, "#1b1208", -8, -70, 6, 8, 0.3);
+  oval(ctx, "#1b1208", 12, -70, 6, 8, -0.3);
+  oval(ctx, "#d8ff5a", -7, -69, 2.6);
+  oval(ctx, "#d8ff5a", 11, -69, 2.6);
+  shape(ctx, "#1b1208", [[-12, -48], [-4, -52], [2, -46], [9, -53], [16, -47], [2, -48 + gape + 6]]);
+  if (wind) glow(ctx, 2, -48, 30, "#c8ff5a", 0.7);
+}
+
+// One tile of the wall Mộc Tinh grows: a knot of thorned roots.
+export function drawRoot(ctx, sx, sy, root, t) {
+  ctx.save();
+  ctx.translate(sx, sy);
+  const rise = Math.min(1, root.t * 3);
+  ctx.scale(1, rise);
+  shadow(ctx, 0, 0, 24, 11);
+  ctx.lineCap = "round";
+  for (let k = 0; k < 4; k++) {
+    const x = -18 + k * 12;
+    const bend = (k % 2 ? 1 : -1) * 9;
+    ctx.strokeStyle = k % 2 ? "#5a4222" : "#6e522a";
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(x, 4);
+    ctx.quadraticCurveTo(x + bend, -18, x - bend * 0.4 + Math.sin(t * 2 + root.i + k), -34 - (k % 3) * 6);
+    ctx.stroke();
+    shape(ctx, "#c8b878", [[x + bend * 0.5 - 2, -20], [x + bend * 1.4, -27], [x + bend * 0.5 + 3, -15]]);
+  }
+  ctx.lineCap = "butt";
+  oval(ctx, "#7aa02e", 4, -38, 5, 3, 0.5);
+  ctx.restore();
+}

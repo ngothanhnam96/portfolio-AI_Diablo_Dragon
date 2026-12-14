@@ -3,7 +3,7 @@
 
 import { CLASSES } from "./classes.js";
 import { dist, lineClear } from "./grid.js";
-import { canCast } from "./world.js";
+import { canCast, isShielded } from "./world.js";
 
 export function botInput(state, memo = {}) {
   const h = state.hero;
@@ -13,7 +13,7 @@ export function botInput(state, memo = {}) {
   if (h.hp < h.stats.maxHp * 0.5 && h.potions > 0 && h.potionCd <= 0) input.potion = true;
 
   // Spend skill points on the highest unlocked skill that is not maxed, then the first.
-  const alive = state.monsters.filter((m) => !m.dead);
+  const alive = state.monsters.filter((m) => !m.dead && !isShielded(state, m));
   const near = alive
     .filter((m) => dist(h, m) < 9 && lineClear(state.map, h.x, h.y, m.x, m.y))
     .sort((a, b) => dist(h, a) - dist(h, b));

@@ -18,6 +18,47 @@ export const SETS = {
       { count: 4, id: "phudong4", text: "Lao Mình để lại một vệt lửa thiêu kẻ thù." },
     ],
   },
+  dongson: {
+    name: "Bộ Đông Sơn",
+    classId: "phapsu",
+    pieces: [
+      { id: "mu", base: "mu", name: "Mũ Đông Sơn" },
+      { id: "ao", base: "aodan", name: "Áo Đông Sơn" },
+      { id: "gang", base: "gang", name: "Găng Đông Sơn" },
+      { id: "hai", base: "giay", name: "Hài Đông Sơn" },
+    ],
+    bonuses: [
+      { count: 2, id: "dongson2", text: "+30% hồi Linh Lực" },
+      { count: 4, id: "dongson4", text: "Mỗi kỹ năng thứ ba vang lại và thi triển thêm một lần." },
+    ],
+  },
+  kimquy: {
+    name: "Bộ Kim Quy",
+    classId: "xathu",
+    pieces: [
+      { id: "mu", base: "mu", name: "Mũ Kim Quy" },
+      { id: "giap", base: "giap", name: "Giáp Mai Rùa" },
+      { id: "gang", base: "gang", name: "Găng Lẫy Nỏ" },
+      { id: "hai", base: "giay", name: "Hài Kim Quy" },
+    ],
+    bonuses: [
+      { count: 2, id: "kimquy2", text: "Tên nỏ xuyên thêm 1 kẻ thù" },
+      { count: 4, id: "kimquy4", text: "Mưa Tên nảy khỏi tường." },
+    ],
+  },
+  lachong: {
+    name: "Bộ Lạc Hồng",
+    classId: null,
+    pieces: [
+      { id: "cha", base: "nhan", name: "Nhẫn Rồng Cha" },
+      { id: "me", base: "nhan", name: "Nhẫn Tiên Mẹ" },
+      { id: "trung", base: "bua", name: "Ngọc Trăm Trứng" },
+    ],
+    bonuses: [
+      { count: 2, id: "lachong2", text: "+12% Sinh Lực" },
+      { count: 3, id: "lachong3", text: "Mỗi tầng một lần: sống sót qua đòn chí tử." },
+    ],
+  },
 };
 
 export const setById = (id) => (Object.hasOwn(SETS, id) ? SETS[id] : null);
