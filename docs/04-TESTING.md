@@ -1,6 +1,6 @@
 # 04 · Testing
 
-`npm test` runs `node --test`: 62 tests, about 3 seconds, no dependencies.
+`npm test` runs `node --test`: 100 tests, a few seconds, no dependencies.
 
 | Suite | What it proves |
 |-------|----------------|
@@ -13,6 +13,8 @@
 | `boss.test.js` | The dragon sleeps until the hero is close and is immune while asleep; phases 2 and 3 start with a roar during which it cannot be hurt; phase 3 enrages; every pattern telegraphs at least 0.3 s ahead; summons appear; stepping out of a telegraph avoids the hit; a level-10 hero in rare gear of each class beats it, seeing phase 2 then 3, and it drops a Thần Khí and opens a portal home |
 | `bot.test.js` | A fresh level-1 hero of each class clears floor 1 and takes the stairs on six seeds, without dying, town trips or dodging |
 | `world.test.js` | New game state; the well only opens floors already reached; melee arcs hit in front only; ranged heroes walk into range; skills gated by level, rank, resource and cooldown; every skill of every class lands on a target; monsters aggro, close in and hit; potions and their cooldown; level-ups; gear rules; vendor, stash, full bag; death costs 10% of gold and respawns in town; determinism (same seed and inputs → identical fingerprint); fog of war |
+| `bosses.test.js` | Every boss is complete and warns before it acts; every creature has a full stat line; slain bosses are saved |
+| `lairs.test.js` | Lairs open only after the dragon; a flood always leaves a reachable dry stone; only the real fox casts a shadow; hearts shield Mộc Tinh; root walls cut nothing off; Tro Đế takes your class and gear; each set bonus and unique works; drops and saves; a level-14 hero of each class clears every lair, Tro Đế with all three demons still alive |
 | `save.test.js` | A JSON round trip keeps the hero, gear, stash and floor; unknown versions and classes are rejected; junk is clamped or dropped (level, gold, potions, ranks, name, broken items, a ring on the head, floors); skills above the hero's level are reset |
 | `art.test.js` | Every item icon, skill icon, portrait, the logo and the favicon are well-formed SVG; every panel and tooltip is well-formed HTML; a hostile hero name is escaped everywhere; the projection round-trips; the page has its canvas, HUD and entry script |
 
@@ -26,6 +28,7 @@ goes back to town and aims perfectly. Measured on seeds 1–4 for each class:
 | Floor 1, fresh level-1 hero | cleared by every class on every seed in 55–95 s, reaching level 3 |
 | Floors 1 → 4 in one go, no town trips | reaches the dragon in most runs at level 6–7 and usually dies there; won 1 of 12 |
 | The dragon, level 10 in a full set of Quý gear | won by every class on every seed in 65–90 s |
+| Tro Đế with all three demons alive, level 14 and 16 in Quý gear | the bot won 5 of 5 seeds with each class, so it is not a hard fight for a geared hero who drinks potions; needs playtesting by a person |
 
 So a player who goes back to town for potions and gear and steps out of the red circles should
 reach the dragon around level 8–10. Real players have not tested this yet.

@@ -6,6 +6,7 @@ import { bossDef } from "../core/bosses.js";
 import { CLASSES, MAX_RANK, rankMult, SKILL_LEVELS, skillCost, xpToNext } from "../core/classes.js";
 import { FLOORS, floorDef, floorOpen, LAIRS } from "../core/floors.js";
 import { setById, setCounts } from "../core/sets.js";
+import { uniqueById } from "../core/uniques.js";
 import { affixText, baseById, EQUIP_SLOTS, powerById, rarityById, SLOT_NAMES, WEAPON_TYPES } from "../core/loot.js";
 import { armorReduction, dps } from "../core/stats.js";
 import { esc, fmtInt, fmtTime } from "../core/text.js";
@@ -30,12 +31,14 @@ export function itemTooltip(item, hero, { price = null, sell = false } = {}) {
   const wrongClass = item.slot === "weapon" && !cls.weapons.includes(base.type);
   const set = item.set ? setById(item.set) : null;
   const notYours = set?.classId && set.classId !== hero.classId;
+  const unique = item.unique ? uniqueById(item.unique) : null;
   return `<div class="tip" style="--rc:${r.color}">
     <strong class="tip-name">${esc(item.name)}</strong>
     <span class="tip-kind">${esc(r.name)} · ${esc(typeName)} · cấp đồ ${item.ilvl}</span>
     <ul>${lines.join("")}</ul>
     ${power ? `<p class="tip-power"><b>${esc(power.name)}:</b> ${esc(power.desc)}</p>` : ""}
     ${set ? setBlock(item.set, hero) : ""}
+    ${unique ? `<p class="tip-unique">${esc(unique.good)}</p><p class="tip-bad">${esc(unique.bad)}</p>` : ""}
     ${notYours ? `<p class="tip-bad">Chỉ dành cho ${esc(CLASSES[set.classId].name)}</p>` : ""}
     ${item.req > hero.level ? `<p class="tip-bad">Cần cấp ${item.req}</p>` : `<p class="tip-req">Cần cấp ${item.req}</p>`}
     ${wrongClass ? `<p class="tip-bad">${esc(cls.name)} không dùng được ${esc(WEAPON_TYPES[base.type])}</p>` : ""}
@@ -170,14 +173,18 @@ export function wellPanel(state) {
       <b>${esc(title)}</b><span>${esc(open ? f.intro : locked)}</span></button></li>`;
   };
   const depths = FLOORS.map((f) => row(f, `Tầng ${f.n}: ${f.name}`, "Chưa tới được")).join("");
-  const lairs = LAIRS.map((f) => row(f, `${f.name}${state.slain.includes(f.boss) ? " · đã hạ" : ""}`, "Hạ Xích Diệm trước đã")).join("");
+  const alive = LAIRS.filter((f) => f.boss !== "trode" && !state.slain.includes(f.boss)).length;
+  const note = (f) => (state.slain.includes(f.boss) ? " · đã hạ" : f.boss === "trode" && alive ? ` · ${alive} con tinh còn tiếp sức` : "");
+  const lairs = LAIRS.map((f) => row(f, f.name + note(f), "Hạ Xích Diệm trước đã")).join("");
   return `${head("Giếng Long Mạch", "Mạch nước rồng đưa bạn xuống bất kỳ tầng nào đã từng tới")}<ul class="floors">${depths}</ul>
   <h3>Tam Tinh</h3><ul class="floors">${lairs}</ul>`;
 }
 
 export function elderPanel(state) {
   const h = state.hero;
-  const lines = state.bossDefeated
+  const lines = state.slain.includes("trode")
+    ? ["Ta nghe tiếng trống đồng vang tới tận biển. Ngươi đã làm được điều Lạc Long Quân để dang dở.", "Long Mạch đã trong. Nghỉ ngơi đi — hoặc xuống lần nữa, các hang cũ vẫn còn kho báu."]
+    : state.bossDefeated
     ? ["Ta đã lầm. Xích Diệm không bị tro đen nhập — nó tự nuốt tro để giam Tro Đế trong bụng.", "Rồng ngã xuống, ấn đã vỡ. Ba con tinh mà Lạc Long Quân từng diệt đang sống lại để nuôi chủ cũ.", "Giếng Long Mạch giờ mở đường tới hang ổ của chúng. Đồ Bộ của người xưa nằm ở đó."]
     : state.maxFloor === 0
       ? [`Chào ${h.name}. Từ ngày Xích Diệm — con rồng lửa giữ mạch đất — bị tro đen nhập, núi Long Mạch phun lửa mỗi đêm.`, "Giếng đằng kia nối với lòng núi. Xuống đó, dọn đường, và tìm xem ai đã làm rồng phát điên.", "Bà Lụa bên lò rèn bán thuốc và đồ. Rương gia bảo giữ đồ quý cho ngươi."]

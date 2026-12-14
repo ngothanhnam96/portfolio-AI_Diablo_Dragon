@@ -104,6 +104,21 @@ export const LAIRS = [
     pool: [["moccon", 5], ["linhgom", 2], ["dongtuong", 2], ["doitro", 2]],
     theme: { floor: "#2c2f20", floorAlt: "#27291c", crack: "#4a5a1e", wall: "#3d3a22", wallTop: "#5c6232", wallSide: "#2b2918", light: "#d4e890", fog: "#070804", accent: "#9ac83a" },
   },
+  {
+    n: 8,
+    tier: 6,
+    name: "Ngai Tro Đế",
+    en: "The Ash Throne",
+    intro: "Dưới hang rồng, nơi tro đen chảy về. Kẻ ngồi đó đã mượn hình của ngươi.",
+    size: 48,
+    rooms: [5, 6],
+    packs: [1, 1],
+    eliteChance: 0.5,
+    eliteAffixes: 2,
+    boss: "trode",
+    pool: [["linhgom", 3], ["ranhoa", 2], ["phapsutro", 3], ["dongtuong", 2], ["matroi", 2]],
+    theme: { floor: "#2a2630", floorAlt: "#24212a", crack: "#5a2a6a", wall: "#35303e", wallTop: "#544a62", wallSide: "#26222e", light: "#d0b0ff", fog: "#050407", accent: "#a866e0" },
+  },
 ];
 
 // The dragon's floor, and the deepest the story goes before the lairs.

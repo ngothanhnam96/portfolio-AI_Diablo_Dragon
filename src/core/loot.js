@@ -6,6 +6,7 @@
 
 import { chance, int, next, pick, weighted } from "./rng.js";
 import { SET_RARITY, setPiece } from "./sets.js";
+import { UNIQUE_RARITY, uniqueById } from "./uniques.js";
 
 export const RARITIES = [
   { id: "thuong", name: "Thường", color: "#cfc7b6", affixes: [0, 0], weight: 62, value: 1 },
@@ -13,8 +14,8 @@ export const RARITIES = [
   { id: "quy", name: "Quý", color: "#f2c94c", affixes: [3, 4], weight: 9, value: 4.5 },
   { id: "than", name: "Thần Khí", color: "#ff7a3d", affixes: [4, 4], weight: 2, value: 9, power: true },
 ];
-// Set pieces are never rolled at random, so their rarity is not in the table above.
-export const rarityById = (id) => (id === SET_RARITY.id ? SET_RARITY : RARITIES.find((r) => r.id === id));
+// Set pieces and uniques are never rolled at random, so their rarities are not in the table above.
+export const rarityById = (id) => [SET_RARITY, UNIQUE_RARITY, ...RARITIES].find((r) => r.id === id);
 
 export const EQUIP_SLOTS = ["weapon", "head", "chest", "hands", "feet", "amulet", "ring1", "ring2"];
 export const SLOT_NAMES = {
@@ -85,8 +86,9 @@ export function rollRarity(r, magicFind = 0, floorBonus = 0) {
 export function makeItem(r, opts) {
   const ilvl = Math.max(1, Math.round(opts.ilvl ?? 1));
   const piece = opts.set ? setPiece(opts.set, opts.piece) : null;
-  const rarity = piece ? SET_RARITY : typeof opts.rarity === "string" ? rarityById(opts.rarity) : opts.rarity ?? rollRarity(r, opts.magicFind ?? 0, opts.floorBonus ?? 0);
-  const wanted = piece?.base ?? opts.base;
+  const unique = opts.unique ? uniqueById(opts.unique) : null;
+  const rarity = piece ? SET_RARITY : unique ? UNIQUE_RARITY : typeof opts.rarity === "string" ? rarityById(opts.rarity) : opts.rarity ?? rollRarity(r, opts.magicFind ?? 0, opts.floorBonus ?? 0);
+  const wanted = piece?.base ?? unique?.base ?? opts.base;
   let base = wanted ? baseById(wanted) : null;
   if (!base) {
     let pool = BASES;
@@ -127,6 +129,10 @@ export function makeItem(r, opts) {
     item.set = opts.set;
     item.piece = piece.id;
     item.name = piece.name;
+  }
+  if (unique) {
+    item.unique = opts.unique;
+    item.name = unique.name;
   }
   item.value = itemValue(item);
   return item;
@@ -170,6 +176,9 @@ export function itemProblems(item) {
   if (rarity.id === SET_RARITY.id) {
     if (setPiece(item.set, item.piece)?.base !== item.base) problems.push("not a piece of that set");
   } else if (item.set || item.piece) problems.push("set fields on a plain item");
+  if (rarity.id === UNIQUE_RARITY.id) {
+    if (uniqueById(item.unique)?.base !== item.base) problems.push("not that unique item");
+  } else if (item.unique) problems.push("unique id on a plain item");
   return problems;
 }
 

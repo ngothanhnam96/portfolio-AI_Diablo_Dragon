@@ -16,6 +16,9 @@ src/core/  (pure, no DOM)
   monsters.js    creatures, elite affixes, scaling by depth
   ai.js          monster decisions and the dragon's phase and pattern choice
   loot.js        bases, rarities, affixes, legendary powers, drops, item validator
+  sets.js        set items and their bonuses
+  uniques.js     the four unique items
+  bosses.js      every boss: phases, attack patterns, text
   stats.js       hero stats from class, level and gear; damage and mitigation formulas
   world.js       the simulation: step(state, dt, input) and every game action
   save.js        serialise, sanitise, restore

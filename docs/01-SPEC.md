@@ -44,5 +44,8 @@ Làng Đá Ong go down through four floors under the mountain to free it.
 ## Out of scope for this slice
 
 - Multiplayer and online trading.
-- More acts after the dragon; harder difficulty tiers.
-- Crafting, sockets and set items.
+- Harder difficulty tiers.
+- Crafting and sockets.
+
+The expansion added after the first slice (more bosses, set and unique items) is described in
+[06-DLC](06-DLC.md).

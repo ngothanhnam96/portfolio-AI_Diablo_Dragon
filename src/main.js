@@ -11,7 +11,7 @@ import { restore, serialize, sanitize } from "./core/save.js";
 import { esc, fmtInt } from "./core/text.js";
 import {
   bindRightClick, buyItem, buyPotion, canCast, createGame, descend, dropItem, enterFloor, equipItem,
-  fromStash, gainXp, interactables, isShielded, nearestInteractable, potionPrice, respawn, sellItem, spendSkillPoint,
+  fromStash, gainXp, interactables, isDark, isShielded, nearestInteractable, potionPrice, respawn, sellItem, spendSkillPoint,
   step, toStash, unequip,
 } from "./core/world.js";
 import { setAmbience, setVolume, sfx, unlockAudio } from "./ui/audio.js";
@@ -474,10 +474,10 @@ function handleEvents(events) {
       case "pickup":
         if (e.kind === "gold") sfx.coin();
         else if (e.kind === "potion") sfx.potion();
-        else if (e.rarity === "quy" || e.rarity === "than" || e.rarity === "bo") { sfx.rare(); toast(`Nhặt được: ${e.name}`, e.rarity); }
+        else if (e.rarity === "quy" || e.rarity === "than" || e.rarity === "bo" || e.rarity === "doc") { sfx.rare(); toast(`Nhặt được: ${e.name}`, e.rarity); }
         else sfx.item();
         break;
-      case "drop": if (e.rarity === "than") toast("Một món Thần Khí rơi ra", "than"); else if (e.rarity === "bo") toast("Một món Bộ rơi ra", "bo"); break;
+      case "drop": if (e.rarity === "than") toast("Một món Thần Khí rơi ra", "than"); else if (e.rarity === "bo") toast("Một món Bộ rơi ra", "bo"); else if (e.rarity === "doc") toast("Một món Độc Nhất rơi ra", "doc"); break;
       case "potion": sfx.potion(); break;
       case "nope": sfx.nope(); if (e.why === "resource") toast(`Không đủ ${CLASSES[state.hero.classId].resource.name}`, "bad"); break;
       case "full": toast("Túi đầy — về làng bán bớt", "bad"); break;
@@ -492,7 +492,7 @@ function handleEvents(events) {
       case "chest": sfx.door(); break;
       case "bossWake": sfx.roar(); banner(`${e.name}`, e.title); break;
       case "phase": sfx.roar(); banner(e.name, e.text); break;
-      case "bossCast": if (e.pattern === "breath") sfx.fire(); break;
+      case "bossCast": if (isDark(state)) sfx.drum(); else if (e.pattern === "breath") sfx.fire(); break;
       case "shield": toast("Thần Chung bảo hộ", "good"); break;
       case "lastStand": toast("Lạc Hồng giữ lại mạng ngươi!", "bo"); break;
       case "immune": break;
@@ -793,7 +793,7 @@ function autoKit() {
   const h = state.hero;
   const order = [1, 2, 3, 0];
   while (h.skillPoints > 0 && order.some((s) => spendSkillPoint(state, s))) { /* spend */ }
-  const rank = { thuong: 0, tinh: 1, quy: 2, than: 3, bo: 3.5 };
+  const rank = { thuong: 0, tinh: 1, quy: 2, than: 3, bo: 3.5, doc: 3.4 };
   for (const it of h.inventory.slice()) {
     const cur = h.equip[it.slot === "ring" ? "ring1" : it.slot];
     if (!cur || rank[it.rarity] * 10 + it.ilvl > rank[cur.rarity] * 10 + cur.ilvl) equipItem(state, it.id);

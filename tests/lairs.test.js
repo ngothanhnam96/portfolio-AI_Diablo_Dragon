@@ -7,8 +7,9 @@ import { MONSTERS } from "../src/core/monsters.js";
 import { makeRng } from "../src/core/rng.js";
 import { restore, serialize } from "../src/core/save.js";
 import { activeBonuses, SETS } from "../src/core/sets.js";
+import { UNIQUES } from "../src/core/uniques.js";
 import {
-  bossOf, createGame, descend, enterFloor, equipItem, heroHitMonster, heroTakeHit, insideShape, startBossPattern, step,
+  bossOf, createGame, descend, enterFloor, equipItem, heroHitMonster, heroTakeHit, insideShape, isDark, startBossPattern, step,
 } from "../src/core/world.js";
 import { heroLook } from "../src/ui/look.js";
 import { drawMonster } from "../src/ui/sprites.js";
@@ -262,4 +263,123 @@ test("Lạc Hồng: one killing blow a floor is survived", () => {
   s.hero.iframes = 0;
   heroTakeHit(s, 1e6, "water", 1);
   assert.ok(s.hero.dead);
+});
+
+const worn = (s, unique) => {
+  const item = makeItem(makeRng(6), { unique, ilvl: 10, id: unique });
+  s.hero.inventory.push(item);
+  assert.ok(equipItem(s, unique).ok);
+  return item;
+};
+
+test("Tro Đế keeps the power of every demon still alive, and fights as your class", () => {
+  for (const [classId, move] of [["lactuong", "laominh"], ["phapsu", "samset"], ["xathu", "muaten"]]) {
+    const { s, boss } = lair(8, 2, classId);
+    for (const name of ["flood", "split", "roots", move]) assert.ok(boss.boss.patterns[name], `${classId} ${name}`);
+    assert.equal(boss.boss.patterns.split.type, "aotrode", "its copies look like itself");
+    const fed = boss.stats.maxHp;
+    s.slain = ["ngutinh", "hotinh", "moctinh"];
+    enterFloor(s, 8);
+    for (const name of ["flood", "split", "roots"]) assert.equal(bossOf(s).boss.patterns[name], undefined);
+    assert.ok(Math.abs(fed / bossOf(s).stats.maxHp - 1.45) < 0.01, "three living demons make it tougher");
+  }
+});
+
+test("Tro Đế's shadow wears your gear, then shows its true form and puts the lights out", () => {
+  const { s, boss } = lair(8, 2);
+  boss.boss.awake = false;
+  step(s, DT, {});
+  assert.equal(boss.mirror.equip.weapon, s.hero.equip.weapon);
+  const paint = () => { const { ctx, text } = recorder(); drawMonster(ctx, 0, 0, { ...boss, action: null, hitFlash: 0, facing: 0, moving: false }, 0); return text(); };
+  const bare = paint();
+  boss.mirror.equip.head = makeItem(makeRng(1), { ilvl: 3, rarity: "than", base: "mu" });
+  assert.notEqual(paint(), bare, "it wears what you wear");
+  boss.boss.phase = 2;
+  assert.ok(!paint().includes("brightness"), "the true form");
+  assert.equal(isDark(s), false);
+  boss.boss.phase = 3;
+  assert.equal(isDark(s), true);
+});
+
+test("every pattern Tro Đế can use runs for every class", () => {
+  for (const classId of ["lactuong", "phapsu", "xathu"]) {
+    for (const name of Object.keys(lair(8, 2, classId).boss.boss.patterns)) {
+      const { s, boss } = lair(8, 2, classId);
+      startBossPattern(s, boss, name);
+      for (let t = 0; t < 2.6; t += DT) step(s, DT, {});
+      assert.ok(fits(s.map, boss.x, boss.y, boss.r), `${classId} ${name}`);
+      assert.ok(Number.isFinite(s.hero.hp), name);
+    }
+  }
+});
+
+test("uniques are valid items and each one has its price", () => {
+  const r = makeRng(2);
+  for (const id of Object.keys(UNIQUES)) for (let ilvl = 1; ilvl <= 20; ilvl++) assert.deepEqual(itemProblems(makeItem(r, { unique: id, ilvl })), []);
+  assert.ok(itemProblems({ ...makeItem(r, { unique: "maotro", ilvl: 3 }), unique: "vayngu" }).length);
+
+  const s = createGame({ seed: 3 });
+  levelTo(s, 12);
+  const speed = s.hero.stats.speed;
+  worn(s, "vayngu");
+  assert.ok(s.hero.stats.speed < speed);
+  const hp = s.hero.stats.maxHp;
+  worn(s, "duoiho");
+  assert.ok(s.hero.stats.maxHp < hp);
+  const dmg = s.hero.stats.dmgPct;
+  worn(s, "maotro");
+  assert.ok(s.hero.stats.dmgPct >= dmg + 0.4);
+  worn(s, "remoc");
+  s.hero.hp = 1;
+  s.floor = 1;
+  step(s, DT, { potion: true });
+  assert.ok(s.hero.hp < 1 + s.hero.stats.maxHp * 0.3, "half a potion");
+});
+
+test("a boss drops its own unique, and not a second one", () => {
+  for (const owned of [false, true]) {
+    const { s, boss } = lair(5);
+    if (owned) s.stash.push(makeItem(makeRng(1), { unique: "vayngu", ilvl: 5 }));
+    boss.hp = 1;
+    heroHitMonster(s, boss, 5);
+    assert.equal(s.drops.filter((d) => d.item?.unique === "vayngu").length, owned ? 0 : 1);
+  }
+});
+
+test("Đuôi Hồ Ly leaves a copy that draws ordinary monsters away", () => {
+  const s = createGame({ seed: 3 });
+  levelTo(s, 12);
+  worn(s, "duoiho");
+  enterFloor(s, 1);
+  const m = s.monsters.find((x) => x.type === "linhgom");
+  s.monsters = [m];
+  s.hero.x = m.x;
+  s.hero.y = m.y;
+  m.aggro = true;
+  s.hero.res = 100;
+  step(s, DT, { cast: { slot: 0, x: s.hero.x + 2, y: s.hero.y } });
+  assert.ok(s.decoy);
+  const spot = { x: s.decoy.x, y: s.decoy.y };
+  m.x = spot.x;
+  m.y = spot.y;
+  s.hero.x = s.map.stairs.x;
+  s.hero.y = s.map.stairs.y;
+  for (let t = 0; t < 1; t += DT) step(s, DT, {});
+  assert.ok(Math.hypot(m.x - spot.x, m.y - spot.y) < 1.6, "it stays on the copy");
+  for (let t = 0; t < 3; t += DT) step(s, DT, {});
+  assert.equal(s.decoy, null);
+});
+
+test("set pieces, uniques and slain demons survive a save", () => {
+  const s = createGame({ seed: 5, classId: "lactuong" });
+  levelTo(s, 12);
+  s.bossDefeated = true;
+  s.slain = ["xichdiem", "hotinh"];
+  give(s, "phudong", "non");
+  equipItem(s, "phudong-non");
+  s.stash.push(makeItem(makeRng(1), { unique: "maotro", ilvl: 9, id: "mt" }));
+  const back = restore(JSON.parse(JSON.stringify(serialize(s))));
+  assert.equal(back.hero.equip.head.set, "phudong");
+  assert.equal(back.stash[0].unique, "maotro");
+  assert.deepEqual(back.slain, ["xichdiem", "hotinh"]);
 });

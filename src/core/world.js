@@ -5,7 +5,8 @@
 // The UI only reads state and drains state.events (hits, deaths, pickups, sounds to play).
 
 import { AGGRO_RANGE, bossPhase, choosePattern, decide } from "./ai.js";
-import { BOSSES } from "./bosses.js";
+import { BOSSES, patternsFor } from "./bosses.js";
+import { uniqueFrom } from "./uniques.js";
 import { CLASSES, MAX_LEVEL, MAX_RANK, rankMult, skillCost, skillUnlocked, xpToNext } from "./classes.js";
 import { generateFloor } from "./dungeon.js";
 import { BOSS_FLOOR, floorDef, floorOpen, floorTier, LAST_FLOOR } from "./floors.js";
@@ -25,6 +26,8 @@ export const POTION_HEAL = 0.45;
 export const POTION_CD = 1.2;
 export const POTION_PRICE = 20;
 export const VISION = 8.5;
+export const VISION_ASH = 5.5; // with Mão Tro on
+export const DECOY_TIME = 3;
 export const INTERACT_RANGE = 1.5;
 export const MAX_TRAPS = 3;
 
@@ -70,6 +73,7 @@ export function createGame({ seed = 1, classId = "lactuong", name = "" } = {}) {
     traps: [],
     telegraphs: [],
     roots: [],
+    decoy: null,
     drops: [],
     chests: [],
     exits: [],
@@ -139,6 +143,7 @@ function clearLevel(state) {
   state.traps = [];
   state.telegraphs = [];
   state.roots = [];
+  state.decoy = null;
   state.drops = [];
   state.chests = [];
   state.exits = [];
@@ -252,7 +257,14 @@ export function spawnMonster(state, type, x, y, affixes = [], extra = {}) {
 
 export function spawnBoss(state, type, x, y) {
   const b = spawnMonster(state, type, x, y, []);
-  b.boss = { phase: 1, cds: {}, gcd: 1.5, invuln: 0, awake: false, enraged: false };
+  // Every demon left alive feeds a mirroring boss.
+  const { borrowed, hpPerDemon } = BOSSES[type];
+  if (borrowed) {
+    const alive = Object.keys(borrowed).filter((id) => !state.slain.includes(id)).length;
+    b.stats = { ...b.stats, maxHp: Math.round(b.stats.maxHp * (1 + hpPerDemon * alive)) };
+    b.hp = b.stats.maxHp;
+  }
+  b.boss = { phase: 1, cds: {}, gcd: 1.5, invuln: 0, awake: false, enraged: false, patterns: patternsFor(type, state.hero.classId, state.slain) };
   return b;
 }
 
@@ -275,6 +287,7 @@ export function step(state, dt, input = EMPTY_INPUT) {
   tickTraps(state, dt);
   tickTelegraphs(state, dt);
   tickRoots(state, dt);
+  if (state.decoy && (state.decoy.t -= dt) <= 0) state.decoy = null;
   pickupDrops(state);
   state.monsters = state.monsters.filter((m) => !m.dead || (m.deathT += dt) < 1.2);
   state.visionT -= dt;
@@ -459,7 +472,7 @@ export function drinkPotion(state) {
   if (h.potions <= 0 || h.potionCd > 0 || h.hp >= h.stats.maxHp) return false;
   h.potions -= 1;
   h.potionCd = POTION_CD;
-  const heal = Math.round(h.stats.maxHp * POTION_HEAL);
+  const heal = Math.round(h.stats.maxHp * POTION_HEAL * (h.stats.uniques.includes("remoc") ? 0.5 : 1));
   h.hp = Math.min(h.stats.maxHp, h.hp + heal);
   emit(state, { k: "potion", x: h.x, y: h.y, v: heal });
   return true;
@@ -529,6 +542,7 @@ export function castSkill(state, slot, x, y) {
   h.path = null;
   if (h.stats.powers.includes("phongvan")) h.buffs.push({ id: "phongvan", t: 2, speedPct: 0.25 });
   emit(state, { k: "cast", skill: sk.id, x: h.x, y: h.y, tx: x, ty: y, cls: h.classId, angle });
+  if (h.stats.uniques.includes("duoiho")) state.decoy = { x: h.x, y: h.y, t: DECOY_TIME, facing: h.facing };
   runSkill(state, sk, rank, mult, x, y, angle);
   // Đông Sơn, four pieces: the drum answers every third skill.
   if (h.stats.bonuses.includes("dongson4") && ++h.casts % 3 === 0) h.echo = { t: 0.35, sk, rank, mult, x, y, angle };
@@ -706,6 +720,7 @@ export function heroHitMonster(state, m, mult, element = "physical", fx = {}) {
   if (!m.aggro) alertPack(state, m);
   emit(state, { k: "dmg", x: m.x, y: m.y, v: amount, crit: hit.crit, foe: true, element });
   if (h.stats.lifeOnHit) h.hp = Math.min(h.stats.maxHp, h.hp + h.stats.lifeOnHit);
+  if (h.stats.uniques.includes("remoc")) h.hp = Math.min(h.stats.maxHp, h.hp + h.stats.maxHp * 0.015);
   gainOnHit(state);
   if (h.stats.powers.includes("hoaan")) m.burn = { t: 3, dps: (amount * 0.4) / 3 };
   if (fx.stun && !m.boss) m.stunT = Math.max(m.stunT, fx.stun);
@@ -748,6 +763,11 @@ function killMonster(state, m) {
     const owned = [...Object.values(h.equip), ...h.inventory, ...state.stash].filter(Boolean);
     const piece = pickSetPiece(next(state.rng), h.classId, owned);
     if (piece) drops.items.push({ ...piece, ilvl: floorTier(state.floor) * 3 });
+  }
+  if (m.boss) {
+    const unique = uniqueFrom(m.type);
+    const owned = [...Object.values(h.equip), ...h.inventory, ...state.stash].some((i) => i?.unique === unique);
+    if (unique && !owned) drops.items.push({ unique, ilvl: floorTier(state.floor) * 3 });
   }
   dropLoot(state, m.x, m.y, drops);
   if (m.boss) {
@@ -869,10 +889,12 @@ function tickMonster(state, m, dt) {
   if (m.boss) { tickBoss(state, m, dt); return; }
   if (m.stunT > 0) return;
 
-  const d = dist(m, h);
+  // Đuôi Hồ Ly: ordinary creatures go for the copy left behind.
+  const foe = state.decoy && dist(m, state.decoy) < 8 ? state.decoy : h;
+  const d = dist(m, foe);
   m.losT -= dt;
   if (m.losT <= 0) {
-    m.los = d < 14 && lineClear(state.map, m.x, m.y, h.x, h.y);
+    m.los = d < 14 && lineClear(state.map, m.x, m.y, foe.x, foe.y);
     m.losT = 0.2;
   }
   if (!m.aggro) {
@@ -906,7 +928,7 @@ function tickMonster(state, m, dt) {
   const speed = m.stats.speed * (m.slowT > 0 ? 1 - m.slowPct : 1) * (m.rootT > 0 ? 0 : 1);
   switch (intent.type) {
     case "attack":
-      m.facing = angleTo(m, h);
+      m.facing = angleTo(m, foe);
       m.action = { kind: def.ai === "brute" ? "slam" : "melee", t: def.windup, angle: m.facing };
       m.cd = m.stats.cd;
       if (def.ai === "brute") {
@@ -916,7 +938,7 @@ function tickMonster(state, m, dt) {
       }
       break;
     case "shoot":
-      m.facing = angleTo(m, h);
+      m.facing = angleTo(m, foe);
       m.action = { kind: "shoot", t: def.windup };
       m.cd = m.stats.cd;
       break;
@@ -929,29 +951,29 @@ function tickMonster(state, m, dt) {
       m.action = { kind: "explode", t: def.windup };
       break;
     case "chase":
-      moveMonsterToward(state, m, h, speed * dt, d);
+      moveMonsterToward(state, m, foe, speed * dt, d);
       break;
     case "kite": {
-      const a = Math.atan2(m.y - h.y, m.x - h.x);
+      const a = Math.atan2(m.y - foe.y, m.x - foe.x);
       const stepLen = speed * dt;
       if (!moveCircle(state.map, m, Math.cos(a) * stepLen, Math.sin(a) * stepLen, m.r)) {
         const side = Number(m.id.slice(1)) % 2 ? 1 : -1;
         moveCircle(state.map, m, Math.cos(a + side * 1.4) * stepLen, Math.sin(a + side * 1.4) * stepLen, m.r);
       }
-      m.facing = angleTo(m, h);
+      m.facing = angleTo(m, foe);
       m.moving = true;
       break;
     }
     case "surround":
     case "circle": {
       const radius = intent.radius ?? def.range * 0.7;
-      const goal = { x: h.x + Math.cos(intent.angle) * radius, y: h.y + Math.sin(intent.angle) * radius };
+      const goal = { x: foe.x + Math.cos(intent.angle) * radius, y: foe.y + Math.sin(intent.angle) * radius };
       moveMonsterToward(state, m, goal, speed * dt * (intent.type === "circle" ? 0.5 : 1), dist(m, goal));
-      m.facing = angleTo(m, h);
+      m.facing = angleTo(m, foe);
       break;
     }
     case "hold":
-      m.facing = angleTo(m, h);
+      m.facing = angleTo(m, foe);
       break;
     default:
       break;
@@ -994,7 +1016,7 @@ function resolveMonsterAction(state, m, def) {
     if (dist(m, h) <= def.range + h.r + 0.3) heroTakeHit(state, rollMonsterHit(state.rng, m.stats.dmg), def.element ?? "physical", m.stats.level, m);
     emit(state, { k: "foeSwing", x: m.x, y: m.y, angle: a.angle, type: m.type });
   } else if (a.kind === "shoot") {
-    const ang = angleTo(m, h);
+    const ang = m.facing; // where it aimed when it began
     const p = def.proj;
     state.projectiles.push({
       id: uid(state, "p"), owner: "foe", x: m.x + Math.cos(ang) * 0.3, y: m.y + Math.sin(ang) * 0.3,
@@ -1057,6 +1079,8 @@ function wakeBoss(state, m) {
   m.boss.awake = true;
   m.aggro = true;
   m.boss.gcd = 1.6;
+  // A mirroring boss takes on the hero as they are when the fight begins.
+  if (BOSSES[m.type].mirror) m.mirror = { classId: state.hero.classId, equip: { ...state.hero.equip } };
   growHearts(state, m);
   emit(state, { k: "bossWake", name: MONSTERS[m.type].name, title: MONSTERS[m.type].title });
 }
@@ -1100,7 +1124,7 @@ function tickBoss(state, m, dt) {
     if (phase === 3) b.enraged = true;
     growHearts(state, m);
     emit(state, { k: "phase", phase, name: def.phases[phase - 1], text: def.phaseText[phase - 1], x: m.x, y: m.y });
-    if (phase === 2) for (const [id, p] of Object.entries(def.patterns)) if (p.kind === "summon") b.cds[id] = 0;
+    if (phase === 2) for (const [id, p] of Object.entries(b.patterns)) if (p.kind === "summon") b.cds[id] = 0;
   }
   const haste = b.enraged ? 1.35 : 1;
   for (const k of Object.keys(b.cds)) b.cds[k] -= dt * haste;
@@ -1114,7 +1138,7 @@ function tickBoss(state, m, dt) {
   if (h.dead) return;
   m.facing = angleTo(m, h);
   if (b.gcd <= 0) {
-    const id = choosePattern(state.rng, b.phase, d, b.cds, def.patterns);
+    const id = choosePattern(state.rng, b.phase, d, b.cds, b.patterns);
     if (id) { startBossPattern(state, m, id); return; }
   }
   if (d > def.reach) {
@@ -1124,7 +1148,7 @@ function tickBoss(state, m, dt) {
 }
 
 export function startBossPattern(state, m, id) {
-  const p = BOSSES[m.type].patterns[id];
+  const p = m.boss.patterns[id];
   const b = m.boss;
   b.cds[id] = p.cd;
   b.gcd = 0.7;
@@ -1171,6 +1195,31 @@ const BOSS_KINDS = {
     start(state, m, p) {
       m.boss.gcd = p.windup + 0.3; // nothing else while the hero runs for dry stone
       addTelegraph(state, { ...bossHit(m, p), shape: "flood", x: m.x, y: m.y, r: p.radius, safe: dryStones(state, m, p) });
+    },
+  },
+  leap: {
+    start(state, m, p) {
+      const h = state.hero;
+      m.action.to = { x: h.x, y: h.y };
+      addTelegraph(state, { ...bossHit(m, p), shape: "circle", x: h.x, y: h.y, r: p.radius });
+    },
+    resolve(state, m, p, a) {
+      if (fits(state.map, a.to.x, a.to.y, m.r)) { m.x = a.to.x; m.y = a.to.y; }
+    },
+  },
+  volley: {
+    start(state, m, p, angle) {
+      addTelegraph(state, { ...bossHit(m, p), shape: "cone", x: m.x, y: m.y, angle, range: p.range, arc: p.arc, mult: 0 });
+    },
+    resolve(state, m, p, a) {
+      for (let k = 0; k < p.count; k++) {
+        const ang = a.angle - p.arc / 2 + (p.arc * k) / (p.count - 1);
+        state.projectiles.push({
+          id: uid(state, "p"), owner: "foe", x: m.x + Math.cos(ang) * 0.4, y: m.y + Math.sin(ang) * 0.4,
+          vx: Math.cos(ang) * p.speed, vy: Math.sin(ang) * p.speed, r: 0.2, life: p.range / p.speed,
+          dmg: m.stats.dmg.map((v) => v * p.mult), level: m.stats.level, element: p.element, explode: 0, look: "trode", src: m.id, hit: [],
+        });
+      }
     },
   },
   split: {
@@ -1282,7 +1331,7 @@ function dryStones(state, m, p) {
 function resolveBossAction(state, m) {
   const a = m.action;
   m.action = null;
-  const p = BOSSES[m.type].patterns[a.pattern];
+  const p = m.boss.patterns[a.pattern];
   BOSS_KINDS[p.kind].resolve?.(state, m, p, a);
 }
 
@@ -1311,7 +1360,7 @@ function tickTelegraphs(state, dt) {
     if (src && src.dead && !src.boss && t.look === "slam") continue; // killed mid-swing
     if (t.mult > 0 && !h.dead && insideShape(t, h.x, h.y, h.r * 0.5)) {
       heroTakeHit(state, rollMonsterHit(state.rng, t.dmg, t.mult), t.element, t.level, src);
-      if (t.knock && !h.dead) {
+      if (t.knock && !h.dead && !h.stats.uniques.includes("vayngu")) {
         const a = Math.atan2(h.y - t.y, h.x - t.x);
         moveCircle(state.map, h, Math.cos(a) * t.knock, Math.sin(a) * t.knock);
       }
@@ -1641,7 +1690,7 @@ export function updateVision(state) {
   const h = state.hero;
   const vis = state.visible;
   vis.fill(0);
-  const R = VISION;
+  const R = h.stats.uniques.includes("maotro") ? VISION_ASH : VISION;
   const i0 = Math.max(0, Math.floor(h.x - R));
   const i1 = Math.min(map.w - 1, Math.floor(h.x + R));
   const j0 = Math.max(0, Math.floor(h.y - R));
@@ -1670,6 +1719,9 @@ export const tileVisible = (state, x, y) => {
   if (!state.map || i < 0 || j < 0 || i >= state.map.w || j >= state.map.h) return false;
   return state.visible[j * state.map.w + i] === 1;
 };
+
+// Tro Đế puts the lights out in its last phase.
+export const isDark = (state) => state.monsters.some((m) => m.boss && !m.dead && m.boss.phase === BOSSES[m.type].darkPhase);
 
 export const aliveMonsters = (state) => state.monsters.filter((m) => !m.dead);
 export const bossOf = (state) => state.monsters.find((m) => m.boss);

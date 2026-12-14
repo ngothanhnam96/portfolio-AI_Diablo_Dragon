@@ -2,6 +2,7 @@
 // effects, darkness and torchlight, plus the minimap.
 
 import { BOSSES } from "../core/bosses.js";
+import { isDark } from "../core/world.js";
 import { MONSTERS } from "../core/monsters.js";
 import { CLASSES } from "../core/classes.js";
 import { rarityById } from "../core/loot.js";
@@ -262,6 +263,7 @@ export function createRenderer(canvas, mini) {
     for (const m of state.monsters) if (m.boss || m.decoy || visible[Math.floor(m.y) * W + Math.floor(m.x)]) items.push({ key: m.x + m.y, kind: "monster", m });
     items.push({ key: hk, kind: "hero" });
     for (const root of state.roots) items.push({ key: root.i + root.j + 1, kind: "root", root });
+    if (state.decoy) items.push({ key: state.decoy.x + state.decoy.y - 0.1, kind: "decoy" });
     for (const p of state.projectiles) items.push({ key: p.x + p.y, kind: "proj", p });
     items.sort((a, b) => a.key - b.key);
 
@@ -331,6 +333,13 @@ export function createRenderer(canvas, mini) {
           }
           break;
         }
+        case "decoy": {
+          const s = toScreen(state.decoy.x, state.decoy.y, cam);
+          ctx.globalAlpha = 0.4;
+          drawHero(ctx, s.x, s.y, { classId: h.classId, equip: h.equip, facing: state.decoy.facing, moving: false, attackAnim: 0, shield: 0 }, t);
+          ctx.globalAlpha = 1;
+          break;
+        }
         case "root": {
           const s = toScreen(it.root.i + 0.5, it.root.j + 0.5, cam);
           drawRoot(ctx, s.x, s.y, it.root, t);
@@ -351,13 +360,17 @@ export function createRenderer(canvas, mini) {
 
     // 5. Darkness with a torch around the hero, then additive glows on top.
     const hs = toScreen(h.x, h.y, cam);
-    const radius = map.town ? Math.max(cam.w, cam.h) * 0.9 : Math.max(380, Math.min(cam.w, cam.h) * 0.62) + (state.floor === 4 ? 40 : 0);
+    // Mão Tro narrows the torch; Tro Đế's last phase all but puts it out.
+    const lightsOut = !map.town && isDark(state);
+    const ashen = h.stats.uniques.includes("maotro") ? 0.65 : 1;
+    const radius = map.town ? Math.max(cam.w, cam.h) * 0.9 : (lightsOut ? 210 : Math.max(380, Math.min(cam.w, cam.h) * 0.62) + (state.floor === 4 ? 40 : 0)) * ashen;
     const dark = ctx.createRadialGradient(hs.x, hs.y - 20, radius * 0.15, hs.x, hs.y - 20, radius);
     dark.addColorStop(0, "rgba(0,0,0,0)");
     dark.addColorStop(0.6, map.town ? "rgba(10,8,20,0.05)" : "rgba(0,0,0,0.18)");
-    dark.addColorStop(1, map.town ? "rgba(10,8,25,0.35)" : "rgba(0,0,0,0.7)");
+    dark.addColorStop(1, map.town ? "rgba(10,8,25,0.35)" : lightsOut ? "rgba(0,0,0,0.95)" : "rgba(0,0,0,0.7)");
     ctx.fillStyle = dark;
     ctx.fillRect(0, 0, cam.w, cam.h);
+    if (lightsOut) drumEchoes(state, t);
     if (!low) {
       ctx.globalCompositeOperation = "lighter";
       glow(ctx, hs.x, hs.y - 30, 160, shadeRgba(theme.light, 0.22), 1);
@@ -393,6 +406,22 @@ export function createRenderer(canvas, mini) {
       ctx.globalAlpha = 1;
     }
     drawMinimap(state, view);
+  }
+
+  // In the dark every warning still rings out as a bronze outline, so the fight stays fair
+  // with the sound off.
+  function drumEchoes(state, t) {
+    ctx.strokeStyle = `rgba(233,196,106,${0.4 + 0.25 * Math.sin(t * 9)})`;
+    ctx.lineWidth = 2;
+    for (const g of state.telegraphs) {
+      if (g.shape === "flood") {
+        for (const s of g.safe) { groundCircle(s.x, s.y, s.r); ctx.stroke(); }
+        continue;
+      }
+      if (g.shape === "cone") groundCone(g.x, g.y, g.angle, g.range, g.arc);
+      else groundCircle(g.x, g.y, g.r);
+      ctx.stroke();
+    }
   }
 
   function label(x, y, text, color, size, strong) {

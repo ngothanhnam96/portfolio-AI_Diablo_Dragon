@@ -2,7 +2,7 @@
 // under the figure; figures are drawn upward from there. No image files anywhere.
 
 import { CLASSES } from "../core/classes.js";
-import { drawHoTinh, drawMocCon, drawMocTinh, drawNguTinh, drawRoot, drawThuyQuai, drawTimMoc } from "./bossart.js";
+import { drawAshEmperor, drawHoTinh, drawMocCon, drawMocTinh, drawNguTinh, drawRoot, drawThuyQuai, drawTimMoc } from "./bossart.js";
 import { heroLook } from "./look.js";
 import { TH, TW, WALL_H } from "./iso.js";
 
@@ -665,6 +665,24 @@ function drawXichDiem(ctx, m, t, dir, wind) {
   if (wind || b.phase >= 3) glow(ctx, hx + 28, hy + 8, 26, "#ff8a3a", 0.75);
 }
 
+// Tro Đế first wears the hero's own shape and gear, drained of colour; then its true form.
+function drawTroDe(ctx, m, t, dir, wind) {
+  if (m.mirror && (m.boss?.phase ?? 1) === 1) {
+    ctx.save();
+    glow(ctx, 0, -34, 52, "#7a3aa8", 0.5);
+    ctx.scale(1.4, 1.4);
+    ctx.filter = "brightness(0.45) saturate(0.55)";
+    drawHero(ctx, 0, 0, { classId: m.mirror.classId, equip: m.mirror.equip, facing: m.facing, moving: m.moving, attackAnim: wind ? 0.25 : 0, shield: 0 }, t);
+    ctx.filter = "none";
+    ctx.fillStyle = "#e0a0ff";
+    ctx.fillRect(dir * 2, -44, 3, 2);
+    ctx.fillRect(dir * 6, -44, 2, 2);
+    ctx.restore();
+    return;
+  }
+  drawAshEmperor(ctx, m, t, dir, wind);
+}
+
 const MONSTER_DRAW = {
   linhgom: drawLinhGom,
   doitro: drawDoiTro,
@@ -680,11 +698,13 @@ const MONSTER_DRAW = {
   aohotinh: drawHoTinh,
   moctinh: drawMocTinh,
   timmoc: drawTimMoc,
+  trode: drawTroDe,
+  aotrode: drawAshEmperor,
 };
 export { drawRoot };
 
 // Height (px above the ground point) for health bars and name labels.
-export const MONSTER_HEIGHT = { linhgom: 56, doitro: 44, ranhoa: 36, dongtuong: 80, phapsutro: 58, matroi: 36, xichdiem: 150, thuyquai: 50, ngutinh: 120, moccon: 46, hotinh: 110, aohotinh: 110, moctinh: 160, timmoc: 44 };
+export const MONSTER_HEIGHT = { linhgom: 56, doitro: 44, ranhoa: 36, dongtuong: 80, phapsutro: 58, matroi: 36, xichdiem: 150, thuyquai: 50, ngutinh: 120, moccon: 46, hotinh: 110, aohotinh: 110, moctinh: 160, timmoc: 44, trode: 100, aotrode: 100 };
 
 // ---- scenery ------------------------------------------------------------------------------
 

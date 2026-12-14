@@ -36,7 +36,12 @@ rank 5.
   - a fire nova and an enraged tempo.
   Every hit is telegraphed on the ground first, so it can be dodged.
 - **Loot:** four rarities (Thường, Tinh Xảo, Quý, Thần Khí), 14 affixes with slot rules, four
-  legendary powers, eight equipment slots, tooltips that compare with what you wear.
+  legendary powers, eight equipment slots, tooltips that compare with what you wear. The hero
+  shows the gear they wear.
+- **Tam Tinh, the expansion:** after the dragon, three demons of the old tales wake: Ngư Tinh
+  floods the arena, Hồ Tinh hides among copies that cast no shadow, Mộc Tinh grows root walls
+  around its hearts. Behind them sits Tro Đế, who first fights as your own shadow. Four item
+  sets and four unique items come from them. See [06-DLC](docs/06-DLC.md).
 - **The village:** the smithy sells gear and potions and buys your loot; the family chest keeps
   items; the dragon-vein well takes you to any floor you have reached; the elder tells the story.
 - **Controls:**
@@ -51,7 +56,7 @@ rank 5.
 
 ```bash
 npm start    # http://127.0.0.1:5173
-npm test     # 62 tests, about 3 seconds, no dependencies
+npm test     # 100 tests, a few seconds, no dependencies
 ```
 
 ## What the tests prove
@@ -79,6 +84,7 @@ npm test     # 62 tests, about 3 seconds, no dependencies
 | [03-TASKS](docs/03-TASKS.md) | What was built, what comes next |
 | [04-TESTING](docs/04-TESTING.md) | Test suites, balance measured with the bot, the browser check |
 | [05-DEPLOY](docs/05-DEPLOY.md) | GitHub Pages, URL options |
+| [06-DLC](docs/06-DLC.md) | The expansion: lairs, bosses, set and unique items |
 | [Script.md](Script.md) | A script for presenting the game |
 
 ## Licence

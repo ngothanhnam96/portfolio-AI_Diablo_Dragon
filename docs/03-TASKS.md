@@ -18,5 +18,9 @@
 | T-14 | Bot, `?demo` mode, `?debug` hooks | ✅ |
 | T-15 | Tests (62), docs, CI, Pages, presentation script | ✅ |
 | T-16 | Next: save the exact position and monsters mid-floor (today a load puts you at the floor's entrance) | ⏳ |
-| T-17 | Next: a second act, harder difficulty tiers after the dragon, set items, an English UI | ⏳ |
+| T-17 | Next: harder difficulty tiers, an English UI | ⏳ |
+| T-19 | A boss registry, so the game holds more than one boss | ✅ |
+| T-20 | Ngư Tinh, set items and the Phù Đổng set | ✅ |
+| T-21 | Hồ Tinh, Mộc Tinh; the Đông Sơn, Kim Quy and Lạc Hồng sets | ✅ |
+| T-22 | Tro Đế and four unique items | ✅ |
 | T-18 | Next: real playtesting for balance (the numbers are tuned with the bot, see 04-TESTING) | ⏳ |

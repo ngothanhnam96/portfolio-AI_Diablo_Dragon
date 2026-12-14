@@ -54,6 +54,11 @@ export const MONSTERS = {
     ai: "melee", hp: 34, dmg: [3, 5], armor: 0, speed: 2.4, range: 1.6, cd: 1.6, windup: 0.5,
     xp: 1, gold: [0, 0], r: 0.6, pack: [1, 1],
   },
+  aotrode: {
+    name: "Tro Đế", desc: "Ảo ảnh: không có bóng.",
+    ai: "melee", hp: 34, dmg: [3, 5], armor: 0, speed: 2.4, range: 1.6, cd: 1.6, windup: 0.5,
+    xp: 1, gold: [0, 0], r: 0.6, pack: [1, 1],
+  },
   timmoc: {
     name: "Tim Mộc", desc: "Trái tim nuôi Mộc Tinh.",
     ai: "idle", hp: 70, dmg: [1, 1], armor: 6, speed: 0.1, range: 0, cd: 9, windup: 0, // dmg is unused: it never attacks
@@ -68,6 +73,11 @@ export const MONSTERS = {
     name: "Mộc Tinh", title: "Cây Yêu Nghìn Năm", desc: "Cây chiên đàn hóa yêu, rễ ăn sâu vào long mạch.",
     ai: "boss", hp: 1800, dmg: [13, 19], armor: 34, speed: 0.1, range: 3, cd: 1.4, windup: 0.6,
     xp: 1100, gold: [200, 300], r: 1.35, pack: [1, 1], boss: true,
+  },
+  trode: {
+    name: "Tro Đế", title: "Chúa Tro", desc: "Kẻ ở dưới đáy Long Mạch, sinh ra mọi tro đen.",
+    ai: "boss", hp: 1800, dmg: [13, 19], armor: 30, speed: 2.3, range: 2.4, cd: 1.1, windup: 0.5,
+    xp: 2500, gold: [400, 600], r: 0.8, pack: [1, 1], boss: true,
   },
   xichdiem: {
     name: "Xích Diệm", title: "Hỏa Long Sa Đọa", desc: "Con rồng lửa từng giữ Long Mạch, nay bị tro đen nuốt chửng.",

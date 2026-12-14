@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BOSSES } from "../src/core/bosses.js";
+import { BOSSES, patternsFor } from "../src/core/bosses.js";
+import { CLASS_IDS } from "../src/core/classes.js";
 import { FLOORS } from "../src/core/floors.js";
 import { MONSTERS } from "../src/core/monsters.js";
 import { restore, serialize } from "../src/core/save.js";
@@ -12,8 +13,9 @@ test("every boss is complete: a creature, three phases, a victory text and usabl
     assert.equal(def.phases.length, 3, id);
     assert.equal(def.phaseText.length, 3, id);
     assert.ok(def.victory.title && def.victory.text && def.victory.note, id);
-    for (const phase of [1, 2, 3]) assert.ok(Object.values(def.patterns).some((p) => p.phases.includes(phase)), `${id} phase ${phase}`);
-    for (const [name, p] of Object.entries(def.patterns)) {
+    const all = CLASS_IDS.map((classId) => patternsFor(id, classId));
+    for (const patterns of all) for (const phase of [1, 2, 3]) assert.ok(Object.values(patterns).some((p) => p.phases.includes(phase)), `${id} phase ${phase}`);
+    for (const [name, p] of all.flatMap((patterns) => Object.entries(patterns))) {
       assert.ok(p.cd > 0 && p.windup >= 0.5 && p.weight > 0, `${id}.${name} warns before it acts`);
       if (p.type) assert.ok(MONSTERS[p.type], `${id}.${name} summons a real creature`);
     }

@@ -17,7 +17,14 @@ export const SET_MATERIALS = {
   lachong: { rank: 3, metal: "#c8283a", dark: "#6a0f1c", bright: "#fff0e0", glow: "#ff6a7a" },
 };
 
-const piece = (item) => (item ? { base: item.base, ...(SET_MATERIALS[item.set] ?? MATERIALS[item.rarity] ?? MATERIALS.thuong) } : null);
+export const UNIQUE_MATERIALS = {
+  vayngu: { rank: 3, metal: "#2a7d8c", dark: "#124550", bright: "#cfeede", glow: "#3fd6e0" },
+  duoiho: { rank: 3, metal: "#e8d8c0", dark: "#a8643a", bright: "#ff9ad8", glow: "#ff8ad0" },
+  remoc: { rank: 2, metal: "#6e522a", dark: "#43321a", bright: "#9ac83a", glow: "#9ac83a" },
+  maotro: { rank: 3, metal: "#4a4252", dark: "#1e1a24", bright: "#c98aff", glow: "#a866e0" },
+};
+
+const piece = (item) => (item ? { base: item.base, ...(UNIQUE_MATERIALS[item.unique] ?? SET_MATERIALS[item.set] ?? MATERIALS[item.rarity] ?? MATERIALS.thuong) } : null);
 
 export function heroLook(hero) {
   const worn = hero.equip ?? {};

@@ -15,6 +15,10 @@ in `src/core/bosses.js`: phases, patterns and text.
 | Biển Chìm | Ngư Tinh | **Flood:** the whole arena goes under. Only the dry stones are safe. The first stone is always near the hero and in plain sight |
 | Hang Hồ Tinh | Hồ Tinh | **Split:** it hides among three copies. Copies look the same on screen and on the minimap, but cast no shadow and drop nothing |
 | Rừng Mục | Mộc Tinh | **Hearts and roots:** it never moves and cannot be hurt while a heart beats; three new hearts grow each phase. Root walls reshape the arena, and never cut any floor off |
+| Ngai Tro Đế | Tro Đế | **Your shadow:** first it fights as your class, wearing your gear. Then its true form; in the last third the lights go out, a bronze drum sounds before each attack, and warnings show as bronze outlines |
+
+Tro Đế opens with the other lairs and scales like depth 6. Every demon still alive gives it
+that demon's attack (flood, copies or roots) and 15% more health.
 
 ## Set items
 
@@ -28,3 +32,18 @@ owned, if any), and lair elites sometimes do. Bonuses count different pieces wor
 | Đông Sơn | Pháp Sư | 2: +30% Linh Lực regeneration · 4: every third skill is cast again |
 | Kim Quy | Xạ Thủ | 2: bolts pierce one more · 4: Mưa Tên bolts turn off walls |
 | Lạc Hồng (two rings, amulet) | everyone | 2: +12% health · 3: survive one killing blow per floor |
+
+## Unique items
+
+Purple "Độc Nhất" items. A boss drops its own, unless you already have it.
+
+| Item | From | Gain | Price |
+|------|------|------|-------|
+| Vảy Ngư Tinh (armour) | Ngư Tinh | no knock-back or pull | 15% slower |
+| Đuôi Hồ Ly (amulet) | Hồ Tinh | each skill leaves a copy that draws ordinary monsters for 3 s | 12% less health |
+| Rễ Mộc Tinh (gloves) | Mộc Tinh | each hit heals 1.5% | potions heal half |
+| Mão Tro (helmet) | Tro Đế | +45% damage | narrower torch and sight |
+
+## Trying it
+
+`?play=lactuong&debug`, then in the console `__lm.level(14); __lm.toBoss(5)` (5 to 8).

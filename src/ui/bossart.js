@@ -229,3 +229,43 @@ export function drawRoot(ctx, sx, sy, root, t) {
   oval(ctx, "#7aa02e", 4, -38, 5, 3, 0.5);
   ctx.restore();
 }
+
+// Tro Đế unmasked: a tall robe of falling ash under a crown of split bronze drums.
+export function drawAshEmperor(ctx, m, t, dir, wind) {
+  const lift = -10 - Math.sin(t * 1.8) * 4;
+  if (m.type === "trode") shadow(ctx, 0, 0, 34, 13, 0.5);
+  ctx.scale(dir, 1);
+  glow(ctx, 0, lift - 50, 64, "#7a3aa8", 0.45);
+  // Robe with a ragged hem that never stops falling.
+  shape(ctx, "#2a2432", [[-12, lift - 72], [12, lift - 72], [26, lift - 6], [17, lift - 14], [9, lift], [0, lift - 12], [-9, lift + 2], [-18, lift - 13], [-27, lift - 4]]);
+  shape(ctx, "#463a58", [[-6, lift - 68], [6, lift - 68], [10, lift - 18], [-10, lift - 18]]);
+  for (let k = 0; k < 7; k++) {
+    const u = (t * 0.5 + k / 7) % 1;
+    oval(ctx, `rgba(180,165,200,${0.6 * (1 - u)})`, -24 + k * 8, lift - 6 + u * 16, 2);
+  }
+  // Shoulders and arms.
+  shape(ctx, "#5a4a72", [[-30, lift - 74], [-8, lift - 76], [-12, lift - 62]]);
+  shape(ctx, "#5a4a72", [[30, lift - 74], [8, lift - 76], [12, lift - 62]]);
+  const reach = wind ? 16 : 0;
+  ctx.strokeStyle = "#3a3048";
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(-18, lift - 68); ctx.quadraticCurveTo(-36, lift - 46, -30 - reach, lift - 30 - reach);
+  ctx.moveTo(18, lift - 68); ctx.quadraticCurveTo(36, lift - 46, 30 + reach, lift - 30 - reach);
+  ctx.stroke();
+  for (const x of [-30 - reach, 30 + reach]) flame(ctx, x, lift - 26 - reach, 6, t + x, ["#f0e0ff", "#c98aff", "#6a2a9a"]);
+  // Mask and crown.
+  oval(ctx, "#d8d0dc", 0, lift - 84, 9, 11);
+  oval(ctx, "#2a1030", -3.5, lift - 85, 2.2, 1.4);
+  oval(ctx, "#2a1030", 3.5, lift - 85, 2.2, 1.4);
+  ctx.strokeStyle = "#8a6a2e";
+  ctx.lineWidth = 2;
+  for (const r of [18, 13]) {
+    for (const [a, b] of [[1.05, 1.45], [1.55, 1.95]]) {
+      ctx.beginPath();
+      ctx.arc(0, lift - 90, r, Math.PI * a, Math.PI * b);
+      ctx.stroke();
+    }
+  }
+  if (wind) glow(ctx, 0, lift - 84, 22, "#e0a0ff", 0.8);
+}

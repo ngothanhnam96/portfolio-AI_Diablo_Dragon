@@ -178,6 +178,8 @@ body.bigmap #minimap { width: min(420px, 60vw); height: min(420px, 60vw); }
 .toast.quy { border-color: var(--r-quy); color: var(--r-quy); }
 .toast.than { border-color: var(--r-than); color: var(--r-than); font-weight: 600; }
 .toast.bo { border-color: #4fd67a; color: #4fd67a; font-weight: 600; }
+.tip-unique { color: #d9b0ff; margin: 6px 0 0; }
+.toast.doc { border-color: #c98aff; color: #c98aff; font-weight: 600; }
 .tip-set { margin: 8px 0 0; border-top: 1px solid var(--line); padding-top: 6px; }
 .tip-set b { color: #4fd67a; }
 .tip .tip-set li { color: var(--muted); }
@@ -193,7 +195,7 @@ body.bigmap #minimap { width: min(420px, 60vw); height: min(420px, 60vw); }
 /* ---------- panels ---------- */
 .overlay { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: rgba(5, 3, 2, 0.55); }
 .overlay[hidden] { display: none; }
-.panel { width: min(980px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 18px; padding: 18px 20px 22px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); }
+.panel { width: min(980px, 100%); max-height: calc(100vh - 32px); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 18px; padding: 18px 20px 22px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); }
 .overlay[data-kind="pause"] .panel, .overlay[data-kind="well"] .panel, .overlay[data-kind="elder"] .panel, .overlay[data-kind="help"] .panel { width: min(560px, 100%); }
 .overlay[data-kind="death"] .panel, .overlay[data-kind="victory"] .panel { width: min(520px, 100%); text-align: center; }
 .panel-head { position: relative; padding-right: 40px; margin-bottom: 14px; }

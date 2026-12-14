@@ -6,7 +6,11 @@
 //   flood   the whole arena goes under; only `stones` circles of dry stone are safe
 //   split   copies of the boss appear and the real one hides among them
 //   roots   walls of root grow for `life` seconds
-// A boss with `hearts` cannot be hurt while any of its hearts still beats.
+//   leap    a circle at the hero; the boss lands there
+//   volley  a warning cone, then a fan of bolts
+// A boss with `hearts` cannot be hurt while any of its hearts still beats. A boss with
+// `mirror` also fights with the hero's own class, and with `borrowed` patterns of the demons
+// still alive (see patternsFor).
 // Timings are in seconds, distances in tiles.
 
 export const BOSSES = {
@@ -88,6 +92,59 @@ export const BOSSES = {
       summon: { kind: "summon", phases: [2, 3], maxDist: 14, cd: 12, weight: 2, windup: 0.8, count: 3, type: "moccon" },
     },
   },
+  trode: {
+    wake: 9.5,
+    reach: 2.4,
+    glow: "rgba(170,100,230,0.22)",
+    darkPhase: 3,
+    phases: ["Cái Bóng Của Ngươi", "Tro Đế Hiện Hình", "Đèn Tắt"],
+    phaseText: ["", "Cái bóng tan — Tro Đế hiện hình!", "Đèn tắt! Nghe tiếng trống đồng mà tránh."],
+    borrowed: { ngutinh: "flood", hotinh: "split", moctinh: "roots" },
+    copy: "aotrode", // its own shape when it borrows the fox's trick
+    hpPerDemon: 0.15,
+    victory: {
+      title: "Tro Đã Nguội",
+      text: "Tro Đế tan thành bụi trắng. Lần đầu sau ngàn năm, Long Mạch chảy trong veo, và tiếng trống đồng vang tới tận biển.",
+      note: "Hành trình đã trọn. Cổng vàng đưa bạn về làng.",
+    },
+    patterns: {
+      ashfall: { kind: "rain", phases: [2, 3], maxDist: 14, cd: 5.5, weight: 3, windup: 1.2, mult: 1.0, radius: 1.3, count: 6, spread: 3.5, element: "fire", look: "meteor" },
+      void: { kind: "ring", phases: [2, 3], maxDist: 6, cd: 6.5, weight: 3, windup: 1.1, mult: 1.3, radius: 4.6, element: "lightning", look: "lightning" },
+      grasp: { kind: "cone", phases: [2, 3], maxDist: 7, cd: 3, weight: 4, windup: 0.8, mult: 1.0, range: 6.5, arc: 0.7, element: "physical", look: "bite" },
+      shades: { kind: "summon", phases: [2, 3], maxDist: 14, cd: 13, weight: 2, windup: 0.8, count: 3, type: "matroi" },
+    },
+    mirror: {
+      lactuong: {
+        tramphong: { kind: "cone", phases: [1], maxDist: 3.2, cd: 2.2, weight: 4, windup: 0.6, mult: 1.0, range: 3.0, arc: 3.0, element: "physical", look: "bite" },
+        laominh: { kind: "leap", phases: [1], maxDist: 9, cd: 5, weight: 3, windup: 0.8, mult: 1.1, radius: 1.8, element: "physical", look: "slam" },
+        diachan: { kind: "ring", phases: [1], maxDist: 3.5, cd: 7, weight: 3, windup: 0.9, mult: 1.2, radius: 3.4, element: "physical", look: "slam" },
+      },
+      phapsu: {
+        hoaphu: { kind: "rain", phases: [1], maxDist: 10, cd: 2.4, weight: 4, windup: 0.9, mult: 1.0, radius: 1.8, count: 1, spread: 0, element: "fire", look: "meteor" },
+        samset: { kind: "rain", phases: [1], maxDist: 10, cd: 5, weight: 3, windup: 1.0, mult: 0.8, radius: 1.1, count: 5, spread: 2.5, element: "lightning", look: "lightning" },
+        vongtrong: { kind: "ring", phases: [1], maxDist: 4, cd: 6, weight: 3, windup: 0.9, mult: 0.8, radius: 3.6, knock: 2.5, element: "lightning", look: "lightning" },
+      },
+      xathu: {
+        muaten: { kind: "volley", phases: [1], maxDist: 9, cd: 3, weight: 4, windup: 0.7, mult: 0.7, count: 5, arc: 0.8, range: 8, speed: 9, element: "physical", look: "aim" },
+        tenxuyen: { kind: "cone", phases: [1], maxDist: 10, cd: 4.5, weight: 3, windup: 0.9, mult: 1.3, range: 9, arc: 0.22, element: "physical", look: "bite" },
+        baychong: { kind: "rain", phases: [1], maxDist: 10, cd: 6, weight: 3, windup: 1.3, mult: 1.0, radius: 1.5, count: 4, spread: 2.5, element: "physical", look: "spikes" },
+      },
+    },
+  },
 };
 
 export const bossDef = (type) => BOSSES[type] ?? null;
+
+// The patterns one fight uses. A mirroring boss takes the hero's class, plus the power of
+// every demon that has not been slain.
+export function patternsFor(type, classId, slain = []) {
+  const def = BOSSES[type];
+  if (!def.mirror) return def.patterns;
+  const out = { ...def.mirror[classId], ...def.patterns };
+  for (const [demon, name] of Object.entries(def.borrowed)) {
+    if (slain.includes(demon)) continue;
+    out[name] = { ...BOSSES[demon].patterns[name], phases: [2, 3] };
+    if (out[name].kind === "split") out[name].type = def.copy;
+  }
+  return out;
+}
