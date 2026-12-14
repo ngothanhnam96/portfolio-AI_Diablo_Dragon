@@ -1,0 +1,81 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { auraEffect, auraRadius, AURAS, auraSlots, toggleAura } from "../src/core/auras.js";
+import { addTelegraph, createGame, enterFloor, heroTakeHit, setAura, spawnMonster, step } from "../src/core/world.js";
+import { drawAura } from "../src/ui/aura.js";
+import { recorder } from "./support/paint.js";
+
+const DT = 1 / 60;
+const run = (s, seconds) => { for (let t = 0; t < seconds; t += DT) step(s, DT, {}); };
+
+function hero() {
+  const s = createGame({ seed: 3 });
+  enterFloor(s, 1);
+  s.monsters = [];
+  return s;
+}
+
+test("one aura at a time; the same switch turns it off", () => {
+  let on = toggleAura([], { id: "kimcang", rank: 1 }, 1);
+  on = toggleAura(on, { id: "tubi", rank: 1 }, 1);
+  assert.deepEqual(on.map((a) => a.id), ["tubi"]);
+  assert.deepEqual(toggleAura(on, { id: "tubi", rank: 1 }, 1), []);
+  assert.equal(toggleAura(on, { id: "kimcang", rank: 1 }, 2).length, 2);
+  assert.equal(auraSlots([]), 1);
+  assert.equal(auraSlots(["hophap4"]), 2);
+  assert.ok(auraRadius(5) > auraRadius(1) && auraRadius(1, ["hophap2"]) > auraRadius(1));
+  for (const id of Object.keys(AURAS)) {
+    const fx = auraEffect({ id, rank: 3 });
+    assert.ok(fx.armorPct || fx.burn || fx.heal, id);
+  }
+});
+
+test("Kim Cang hardens armour and resists being thrown", () => {
+  const s = hero();
+  const armor = s.hero.stats.armor;
+  setAura(s, "kimcang", 1);
+  assert.ok(s.hero.stats.armor > armor * 1.2);
+  const thrown = (aura) => {
+    const g = hero();
+    if (aura) setAura(g, "kimcang", 1);
+    const x = g.hero.x;
+    addTelegraph(g, { shape: "circle", x: x - 0.5, y: g.hero.y, r: 2, t: 0.05, mult: 0.1, dmg: [1, 1], element: "physical", level: 1, knock: 1.5 });
+    run(g, 0.2);
+    return Math.abs(g.hero.x - x);
+  };
+  assert.ok(thrown(true) < thrown(false));
+  setAura(s, "kimcang", 1);
+  assert.equal(s.hero.stats.armor, armor);
+});
+
+test("Hỏa Dương burns only what stands inside its ring", () => {
+  const s = hero();
+  const near = spawnMonster(s, "dongtuong", s.hero.x + 1.2, s.hero.y, []);
+  const far = spawnMonster(s, "dongtuong", s.hero.x + 5, s.hero.y, []);
+  near.stunT = far.stunT = 99;
+  setAura(s, "hoaduong", 1);
+  run(s, 1.2);
+  assert.ok(near.hp < near.stats.maxHp);
+  assert.equal(far.hp, far.stats.maxHp);
+});
+
+test("Từ Bi mends, and death puts every aura out", () => {
+  const s = hero();
+  setAura(s, "tubi", 2);
+  s.hero.hp = 10;
+  run(s, 2);
+  assert.ok(s.hero.hp > 12);
+  heroTakeHit(s, 1e6, "water", 1);
+  assert.ok(s.hero.dead);
+  assert.deepEqual(s.hero.auras, []);
+  assert.equal(s.hero.hp, 0);
+});
+
+test("each aura draws its own ring, and holds still when asked", () => {
+  const paint = (id, t) => { const { ctx, text } = recorder(); drawAura(ctx, 100, 100, id, 1, 2.4, t); return text(); };
+  const logs = Object.keys(AURAS).map((id) => paint(id, 0));
+  assert.equal(new Set(logs).size, logs.length);
+  for (const log of logs) assert.ok(!/NaN|undefined/.test(log));
+  assert.equal(paint("kimcang", 0), paint("kimcang", 0));
+  assert.notEqual(paint("kimcang", 0), paint("kimcang", 1));
+});

@@ -1,6 +1,7 @@
 // Long Mạch: Tro Tàn Rồng Lửa — browser shell. Owns the loop, input, HUD, panels and saves.
 // The game itself is the simulation in src/core; this file only feeds it inputs and draws it.
 
+import { auraById } from "./core/auras.js";
 import { botInput } from "./core/autoplay.js";
 import { bossDef } from "./core/bosses.js";
 import { CLASSES, MAX_LEVEL, SKILL_LEVELS, skillCost, xpToNext } from "./core/classes.js";
@@ -37,6 +38,7 @@ const STEP = 1 / 60;
 
 const settings = loadSettings();
 const isTouch = params.has("touch") || window.matchMedia?.("(pointer: coarse)").matches;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const lowFx = () => settings.quality === "low" || (settings.quality === "auto" && isTouch);
 
 const canvas = $("view");
@@ -380,12 +382,14 @@ function updateHud() {
   const need = xpToNextSafe(h);
   $("xp-fill").style.width = `${need ? (h.xp / need) * 100 : 100}%`;
   $("xp-text").textContent = xpLine(h);
-  $("buffs").innerHTML = h.buffs.map((b) => `<span class="buff">${esc(buffName(b.id))} ${Math.ceil(b.t)}s</span>`).join("");
+  $("buffs").innerHTML = h.auras.map((a) => `<span class="buff">${esc(auraById(a.id).name)}</span>`).join("")
+    + h.buffs.map((b) => `<span class="buff">${esc(buffName(b.id))} ${Math.ceil(b.t)}s</span>`).join("");
   cls.skills.forEach((sk, k) => {
     const el = $(`sk-${k}`);
     if (!el) return;
     const why = canCast(state, k);
     const total = sk.cd * (1 - s.cdr);
+    el.classList.toggle("on", !!sk.aura && h.auras.some((a) => a.id === sk.aura));
     el.classList.toggle("locked", why === "locked");
     el.classList.toggle("nores", why === "resource");
     el.querySelector(".cd").style.setProperty("--cd", total > 0 ? h.cds[k] / total : 0);
@@ -494,6 +498,7 @@ function handleEvents(events) {
       case "phase": sfx.roar(); banner(e.name, e.text); break;
       case "bossCast": if (isDark(state)) sfx.drum(); else if (e.pattern === "breath") sfx.fire(); break;
       case "shield": toast("Thần Chung bảo hộ", "good"); break;
+      case "aura": sfx.click(); break;
       case "lastStand": toast("Lạc Hồng giữ lại mạng ngươi!", "bo"); break;
       case "immune": break;
       case "death":
@@ -778,7 +783,7 @@ function frame(now) {
     const p = !panel && mouse.inside ? pickAt(mouse.x, mouse.y) : null;
     hoverId = p?.id ?? null;
     canvas.style.cursor = p?.kind === "monster" ? "crosshair" : p ? "pointer" : "default";
-    renderer.draw(state, fx, { t: now / 1000, low: lowFx(), hoverId, cam, showLabels, bigMap });
+    renderer.draw(state, fx, { t: now / 1000, low: lowFx(), hoverId, cam, showLabels, bigMap, still: reducedMotion.matches });
     updateHud();
     bannerT -= dt;
     if (bannerT <= 0) $("banner").classList.remove("on");

@@ -1,7 +1,9 @@
 // The isometric canvas renderer: floor, ground effects, depth-sorted walls and figures,
 // effects, darkness and torchlight, plus the minimap.
 
+import { auraRadius } from "../core/auras.js";
 import { BOSSES } from "../core/bosses.js";
+import { drawAura } from "./aura.js";
 import { isDark } from "../core/world.js";
 import { MONSTERS } from "../core/monsters.js";
 import { CLASSES } from "../core/classes.js";
@@ -237,6 +239,12 @@ export function createRenderer(canvas, mini) {
         ctx.lineWidth = 2;
         ctx.stroke();
       }
+    }
+
+    // The hero's auras lie on the ground under everyone.
+    if (!h.dead) {
+      const s = toScreen(h.x, h.y, cam);
+      for (const a of h.auras) drawAura(ctx, s.x, s.y, a.id, a.rank, auraRadius(a.rank, h.stats.bonuses), view.still ? 0 : t);
     }
 
     // 3. Depth-sorted scenery and figures.

@@ -3,6 +3,7 @@
 import { CLASSES } from "./classes.js";
 import { EQUIP_SLOTS } from "./loot.js";
 import { next } from "./rng.js";
+import { auraEffect } from "./auras.js";
 import { activeBonuses } from "./sets.js";
 
 export const FIRE_RES_CAP = 75;
@@ -29,6 +30,7 @@ export function heroStats(hero) {
   let armor = cls.base.armor + cls.base.armorLvl * (lvl - 1)
     + items.reduce((s, i) => s + (i.armor ?? 0), 0) + sumAffix(items, "armor");
   if (bonuses.includes("phudong2")) armor *= 1.25;
+  for (const a of hero.auras ?? []) armor *= 1 + auraEffect(a, bonuses).armorPct;
   const maxHp = Math.round((cls.base.hp + cls.base.hpLvl * (lvl - 1)
     + items.reduce((s, i) => s + (i.hp ?? 0), 0) + sumAffix(items, "hp")) * (bonuses.includes("lachong2") ? 1.12 : 1));
   const powers = items.map((i) => i.power).filter(Boolean);

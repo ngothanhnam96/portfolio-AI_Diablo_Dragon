@@ -5,6 +5,7 @@
 // The UI only reads state and drains state.events (hits, deaths, pickups, sounds to play).
 
 import { AGGRO_RANGE, bossPhase, choosePattern, decide } from "./ai.js";
+import { AURA_TICK, auraEffect, auraRadius, auraSlots, toggleAura } from "./auras.js";
 import { BOSSES, patternsFor } from "./bosses.js";
 import { uniqueFrom } from "./uniques.js";
 import { CLASSES, MAX_LEVEL, MAX_RANK, rankMult, skillCost, skillUnlocked, xpToNext } from "./classes.js";
@@ -103,6 +104,10 @@ const emit = (state, e) => { state.events.push(e); };
 export function refreshStats(state) {
   const h = state.hero;
   h.stats = heroStats(h);
+  if (h.auras && h.auras.length > auraSlots(h.stats.bonuses)) {
+    h.auras = h.auras.slice(-auraSlots(h.stats.bonuses));
+    h.stats = heroStats(h);
+  }
   h.hp = Math.min(h.hp, h.stats.maxHp);
   h.res = Math.min(h.res, h.stats.maxRes);
   return h.stats;
@@ -119,6 +124,8 @@ function resetHeroRuntime(h, full) {
   h.echo = null;
   h.casts = 0;
   h.lastStand = false;
+  h.auras ??= []; // an aura stays on from floor to floor
+  h.auraT = 0;
   h.iframes = 0;
   h.potionCd = 0;
   h.shield = h.shield ?? 0;
@@ -321,6 +328,7 @@ function tickHero(state, dt) {
     }
   }
   if (state.floor === 0) h.hp = Math.min(s.maxHp, h.hp + s.maxHp * 0.25 * dt);
+  tickAuras(state, dt);
   if (h.dash) {
     const d = h.dash;
     d.t += dt;
@@ -347,6 +355,32 @@ function leaveFireTrail(state, d) {
     const y = d.y0 + ((d.y1 - d.y0) * k) / n;
     state.fields.push({ id: uid(state, "f"), owner: "hero", shape: "circle", x, y, r: 0.8, t: 3, dur: 3, tick: 0.5, tt: 0.05, mult: 0.25, element: "fire", look: "trail" });
   }
+}
+
+// What the auras that are on do over time: mend the hero, scorch whatever stands close.
+function tickAuras(state, dt) {
+  const h = state.hero;
+  if (h.dead || !h.auras.length) return;
+  h.auraT += dt;
+  const due = h.auraT >= AURA_TICK;
+  if (due) h.auraT -= AURA_TICK;
+  for (const aura of h.auras) {
+    const fx = auraEffect(aura, h.stats.bonuses);
+    if (fx.heal) h.hp = Math.min(h.stats.maxHp, h.hp + h.stats.maxHp * fx.heal * dt);
+    if (fx.burn && due) {
+      const budget = h.gainBudget;
+      h.gainBudget = 0; // standing still earns nothing
+      aoeOnFoes(state, h.x, h.y, auraRadius(aura.rank, h.stats.bonuses), fx.burn, "fire");
+      h.gainBudget = budget;
+    }
+  }
+}
+
+export function setAura(state, id, rank) {
+  const h = state.hero;
+  h.auras = toggleAura(h.auras, { id, rank }, auraSlots(h.stats.bonuses));
+  refreshStats(state);
+  emit(state, { k: "aura", id, on: h.auras.some((a) => a.id === id), x: h.x, y: h.y });
 }
 
 const buffPct = (h, key) => h.buffs.reduce((s, b) => s + (b[key] ?? 0), 0);
@@ -595,6 +629,9 @@ function runSkill(state, sk, rank, mult, x, y, angle) {
       state.fields.push({ id: uid(state, "f"), owner: "hero", shape: "circle", x: p.x, y: p.y, r: sk.radius, t: sk.duration, dur: sk.duration, tick: sk.tick, tt: 0.05, mult, element: sk.element, look: sk.look });
       break;
     }
+    case "aura":
+      setAura(state, sk.aura, rank);
+      break;
     case "trap": {
       const p = clampToReach(state, h, x, y, 6);
       const mine = state.traps;
@@ -844,6 +881,9 @@ function heroDies(state) {
   const h = state.hero;
   if (h.dead) return;
   h.dead = true;
+  h.hp = 0;
+  h.auras = [];
+  refreshStats(state);
   h.hp = 0;
   state.phase = "dead";
   state.deadT = 0;
@@ -1362,7 +1402,8 @@ function tickTelegraphs(state, dt) {
       heroTakeHit(state, rollMonsterHit(state.rng, t.dmg, t.mult), t.element, t.level, src);
       if (t.knock && !h.dead && !h.stats.uniques.includes("vayngu")) {
         const a = Math.atan2(h.y - t.y, h.x - t.x);
-        moveCircle(state.map, h, Math.cos(a) * t.knock, Math.sin(a) * t.knock);
+        const push = t.knock * (1 - Math.max(0, ...h.auras.map((x) => auraEffect(x).knockResist)));
+        moveCircle(state.map, h, Math.cos(a) * push, Math.sin(a) * push);
       }
     }
     if (t.then?.kind === "breath") {
@@ -1620,6 +1661,10 @@ export function spendSkillPoint(state, slot) {
   if (h.skillPoints <= 0 || !skillUnlocked(h.level, slot) || h.ranks[slot] >= MAX_RANK) return false;
   h.ranks[slot] += 1;
   h.skillPoints -= 1;
+  // An aura that is on grows with its skill at once.
+  const id = CLASSES[h.classId].skills[slot].aura;
+  const on = id && h.auras.find((a) => a.id === id);
+  if (on) { on.rank = h.ranks[slot]; refreshStats(state); }
   return true;
 }
 

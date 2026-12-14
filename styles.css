@@ -154,6 +154,7 @@ body.bigmap #minimap { width: min(420px, 60vw); height: min(420px, 60vw); }
 .hbtn kbd, .sk kbd { position: absolute; right: 2px; bottom: 1px; font-size: 0.58rem; color: var(--muted); }
 
 .hud-bottom { position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: 6px; justify-items: center; }
+.skillbar .sk.on { outline: 2px solid #ffe2a0; box-shadow: 0 0 12px rgba(255, 214, 120, 0.7); }
 .skillbar { display: flex; gap: 6px; padding: 6px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
 .sk { appearance: none; position: relative; width: 48px; height: 48px; border-radius: 10px; border: 1px solid var(--line-strong); background: #1d1712; padding: 3px; display: grid; place-items: center; cursor: pointer; overflow: hidden; }
 .sk svg { display: block; }
