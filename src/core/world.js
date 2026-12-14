@@ -383,6 +383,23 @@ export function setAura(state, id, rank) {
   emit(state, { k: "aura", id, on: h.auras.some((a) => a.id === id), x: h.x, y: h.y });
 }
 
+// Giáng Ma: a slam, and every aura that is on lets go at once.
+function release(state, sk, mult) {
+  const h = state.hero;
+  const on = (id) => h.auras.some((a) => a.id === id);
+  aoeOnFoes(state, h.x, h.y, sk.radius, mult, "physical", on("kimcang") ? { stun: 1.5 } : {});
+  emit(state, { k: "nova", x: h.x, y: h.y, r: sk.radius, look: "diachan" });
+  if (on("hoaduong")) {
+    aoeOnFoes(state, h.x, h.y, sk.radius, mult * 0.7, "fire");
+    emit(state, { k: "nova", x: h.x, y: h.y, r: sk.radius, look: "fire" });
+  }
+  if (on("tubi")) {
+    const heal = Math.round(h.stats.maxHp * 0.25);
+    h.hp = Math.min(h.stats.maxHp, h.hp + heal);
+    emit(state, { k: "potion", x: h.x, y: h.y, v: heal });
+  }
+}
+
 const buffPct = (h, key) => h.buffs.reduce((s, b) => s + (b[key] ?? 0), 0);
 
 export function heroSpeed(h) {
@@ -632,6 +649,10 @@ function runSkill(state, sk, rank, mult, x, y, angle) {
     case "aura":
       setAura(state, sk.aura, rank);
       break;
+    case "release": {
+      release(state, sk, mult);
+      break;
+    }
     case "trap": {
       const p = clampToReach(state, h, x, y, 6);
       const mine = state.traps;

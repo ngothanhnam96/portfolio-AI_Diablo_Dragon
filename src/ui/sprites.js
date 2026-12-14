@@ -234,7 +234,20 @@ function arm(ctx, c, look, fromX, fromY, toX, toY) {
 function weapon(ctx, w, swing) {
   if (!w) return;
   ctx.save();
-  if (w.base === "kiem" || w.base === "riu") {
+  if (w.base === "chuy") {
+    ctx.translate(9, -27);
+    ctx.rotate(0.5 + swing * 1.5);
+    if (w.glow) glow(ctx, 0, -18, 16, w.glow, 0.55);
+    ctx.fillStyle = "#5a3a1a";
+    ctx.fillRect(-1.6, -16, 3.2, 22);
+    const r = 5.5 + w.rank * 0.6;
+    for (let k = 0; k < 4 + w.rank; k++) {
+      const a = (k / (4 + w.rank)) * TAU;
+      poly(ctx, w.bright, [[Math.cos(a - 0.35) * r, -19 + Math.sin(a - 0.35) * r], [Math.cos(a) * (r + 3.5), -19 + Math.sin(a) * (r + 3.5)], [Math.cos(a + 0.35) * r, -19 + Math.sin(a + 0.35) * r]]);
+    }
+    dot(ctx, w.metal, 0, -19, r);
+    dot(ctx, w.bright, -1.6, -20.6, 1.6);
+  } else if (w.base === "kiem" || w.base === "riu") {
     ctx.translate(9, -27);
     ctx.rotate(0.5 + swing * 1.5);
     if (w.glow) glow(ctx, 0, -15, 16, w.glow, 0.55);
@@ -297,6 +310,20 @@ function weapon(ctx, w, swing) {
   ctx.restore();
 }
 
+// Hộ Pháp's round drum-faced shield, worn on the near side. It takes the chest armour's metal.
+function shield(ctx, c, look) {
+  const metal = look.chest?.metal ?? c.body;
+  const rim = look.chest?.bright ?? c.trim;
+  dot(ctx, rim, -9, -23, 8.5);
+  dot(ctx, metal, -9, -23, 6.8);
+  ctx.strokeStyle = rim;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(-9, -23, 3.8, 0, TAU);
+  ctx.stroke();
+  dot(ctx, rim, -9, -23, 1.6);
+}
+
 export function drawHero(ctx, sx, sy, h, t) {
   const c = CLASSES[h.classId].colors;
   const look = heroLook(h);
@@ -344,6 +371,7 @@ export function drawHero(ctx, sx, sy, h, t) {
 
   weapon(ctx, look.weapon, swing);
   arm(ctx, c, look, 6, -32, 10, -26 + swing * 2);
+  if (h.classId === "hophap") shield(ctx, c, look);
   ctx.restore();
 }
 

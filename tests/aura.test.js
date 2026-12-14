@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { auraEffect, auraRadius, AURAS, auraSlots, toggleAura } from "../src/core/auras.js";
-import { addTelegraph, createGame, enterFloor, heroTakeHit, setAura, spawnMonster, step } from "../src/core/world.js";
+import { addTelegraph, createGame, enterFloor, heroTakeHit, setAura, spawnMonster, spendSkillPoint, step } from "../src/core/world.js";
 import { drawAura } from "../src/ui/aura.js";
 import { recorder } from "./support/paint.js";
+import { levelTo } from "./support/play.js";
 
 const DT = 1 / 60;
 const run = (s, seconds) => { for (let t = 0; t < seconds; t += DT) step(s, DT, {}); };
@@ -78,4 +79,42 @@ test("each aura draws its own ring, and holds still when asked", () => {
   for (const log of logs) assert.ok(!/NaN|undefined/.test(log));
   assert.equal(paint("kimcang", 0), paint("kimcang", 0));
   assert.notEqual(paint("kimcang", 0), paint("kimcang", 1));
+});
+
+test("Hộ Pháp switches auras with skill keys, and Giáng Ma releases what is on", () => {
+  const s = createGame({ seed: 4, classId: "hophap" });
+  levelTo(s, 8);
+  s.hero.ranks = [1, 1, 1, 1];
+  enterFloor(s, 1);
+  s.monsters = [];
+  const cast = (slot) => {
+    s.hero.busy = 0;
+    s.hero.cds[slot] = 0;
+    s.hero.res = 100;
+    step(s, DT, { cast: { slot, x: s.hero.x + 1, y: s.hero.y } });
+    run(s, 0.5);
+  };
+  const on = () => s.hero.auras.map((a) => a.id);
+  cast(0);
+  assert.deepEqual(on(), ["kimcang"]);
+  cast(1);
+  assert.deepEqual(on(), ["hoaduong"]);
+  cast(1);
+  assert.deepEqual(on(), []);
+  cast(2);
+  s.hero.hp = 20;
+  cast(3);
+  assert.ok(s.hero.hp >= 20 + s.hero.stats.maxHp * 0.25, "the lotus aura heals on release");
+  assert.deepEqual(on(), ["tubi"], "releasing does not switch it off");
+});
+
+test("an aura that is on grows when its skill is ranked up", () => {
+  const s = createGame({ seed: 4, classId: "hophap" });
+  levelTo(s, 4);
+  s.hero.busy = 0;
+  step(s, DT, { cast: { slot: 0, x: s.hero.x, y: s.hero.y } });
+  const armor = s.hero.stats.armor;
+  assert.ok(spendSkillPoint(s, 0));
+  assert.equal(s.hero.auras[0].rank, 2);
+  assert.ok(s.hero.stats.armor > armor);
 });

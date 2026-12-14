@@ -124,6 +124,11 @@ export const BOSSES = {
         samset: { kind: "rain", phases: [1], maxDist: 10, cd: 5, weight: 3, windup: 1.0, mult: 0.8, radius: 1.1, count: 5, spread: 2.5, element: "lightning", look: "lightning" },
         vongtrong: { kind: "ring", phases: [1], maxDist: 4, cd: 6, weight: 3, windup: 0.9, mult: 0.8, radius: 3.6, knock: 2.5, element: "lightning", look: "lightning" },
       },
+      hophap: {
+        giangchuy: { kind: "cone", phases: [1], maxDist: 3.0, cd: 2.2, weight: 4, windup: 0.6, mult: 1.0, range: 2.8, arc: 1.8, element: "physical", look: "bite" },
+        hoaduong: { kind: "ring", phases: [1], maxDist: 3.2, cd: 5, weight: 3, windup: 1.0, mult: 0.9, radius: 3.0, element: "fire", look: "nova" },
+        giangma: { kind: "leap", phases: [1], maxDist: 9, cd: 6, weight: 3, windup: 0.9, mult: 1.3, radius: 2.4, element: "physical", look: "slam" },
+      },
       xathu: {
         muaten: { kind: "volley", phases: [1], maxDist: 9, cd: 3, weight: 4, windup: 0.7, mult: 0.7, count: 5, arc: 0.8, range: 8, speed: 9, element: "physical", look: "aim" },
         tenxuyen: { kind: "cone", phases: [1], maxDist: 10, cd: 4.5, weight: 3, windup: 0.9, mult: 1.3, range: 9, arc: 0.22, element: "physical", look: "bite" },

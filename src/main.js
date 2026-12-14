@@ -4,7 +4,7 @@
 import { auraById } from "./core/auras.js";
 import { botInput } from "./core/autoplay.js";
 import { bossDef } from "./core/bosses.js";
-import { CLASSES, MAX_LEVEL, SKILL_LEVELS, skillCost, xpToNext } from "./core/classes.js";
+import { CLASS_IDS, CLASSES, MAX_LEVEL, SKILL_LEVELS, skillCost, xpToNext } from "./core/classes.js";
 import { floorDef } from "./core/floors.js";
 import { dist, lineClear } from "./core/grid.js";
 import { MONSTERS } from "./core/monsters.js";
@@ -810,7 +810,7 @@ function autoKit() {
 setVolume(settings.volume);
 resize();
 if (DEMO) {
-  const cls = CLASSES[params.get("class")] ? params.get("class") : ["lactuong", "phapsu", "xathu"][Math.floor(Math.random() * 3)];
+  const cls = CLASSES[params.get("class")] ? params.get("class") : CLASS_IDS[Math.floor(Math.random() * CLASS_IDS.length)];
   startGame(createGame({ seed: Number(params.get("seed")) || 7, classId: cls, name: "Trình Diễn" }));
   banner("Chế độ trình diễn", "Máy tự chơi — tải lại trang không có ?demo để tự chơi");
 } else if (params.get("play")) {

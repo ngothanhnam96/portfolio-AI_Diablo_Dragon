@@ -28,6 +28,7 @@ export const BASES = [
   { id: "riu", slot: "weapon", type: "riu", name: "Rìu Chiến", dmg: [4, 13] },
   { id: "truong", slot: "weapon", type: "truong", name: "Trượng Trống", dmg: [6, 9] },
   { id: "no", slot: "weapon", type: "no", name: "Nỏ Tre", dmg: [5, 9] },
+  { id: "chuy", slot: "weapon", type: "chuy", name: "Chùy Đồng", dmg: [7, 11] },
   { id: "mu", slot: "head", name: "Mũ Lông Chim", armor: 6 },
   { id: "giap", slot: "chest", name: "Giáp Vảy Đồng", armor: 14 },
   { id: "aodan", slot: "chest", name: "Áo Chần Bông", armor: 10, hp: 10 },
@@ -37,7 +38,7 @@ export const BASES = [
   { id: "nhan", slot: "ring", name: "Nhẫn Đồng" },
 ];
 export const baseById = (id) => BASES.find((b) => b.id === id);
-export const WEAPON_TYPES = { kiem: "Kiếm", riu: "Rìu", truong: "Trượng", no: "Nỏ" };
+export const WEAPON_TYPES = { kiem: "Kiếm", riu: "Rìu", truong: "Trượng", no: "Nỏ", chuy: "Chùy" };
 
 // v is rolled in [min, max] then scaled by item level: v · (1 + grow · (ilvl − 1)).
 export const AFFIXES = [

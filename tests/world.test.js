@@ -102,6 +102,7 @@ test("every skill of every class can be cast in an open room and lands on a mons
       const hp0 = m.hp;
       assert.equal(castSkill(s, slot, 12, 10), true, `${classId} ${sk.id}`);
       if (sk.kind === "buff") { assert.ok(s.hero.buffs.length); continue; }
+      if (sk.kind === "aura") { assert.deepEqual(s.hero.auras.map((a) => a.id), [sk.aura]); continue; }
       if (sk.kind === "trap") { s.traps[0].x = m.x; s.traps[0].y = m.y; }
       run(s, 2.5);
       assert.ok(m.hp < hp0, `${classId} ${sk.id} did no damage`);

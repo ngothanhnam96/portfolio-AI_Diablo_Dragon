@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { CLASS_IDS } from "../src/core/classes.js";
 import { BOSS_FLOOR } from "../src/core/floors.js";
 import { bossOf, createGame, enterFloor, heroHitMonster, startBossPattern, step } from "../src/core/world.js";
 import { kitOut, levelTo, runBot } from "./support/play.js";
@@ -89,7 +90,7 @@ test("stepping out of a telegraph avoids the hit", () => {
 });
 
 test("a levelled, well-geared hero of each class can beat Xích Diệm", () => {
-  for (const classId of ["lactuong", "phapsu", "xathu"]) {
+  for (const classId of CLASS_IDS) {
     const s = createGame({ seed: 1, classId });
     levelTo(s, 10);
     kitOut(s, 10);

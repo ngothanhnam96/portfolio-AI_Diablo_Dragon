@@ -8,6 +8,8 @@
 //   buff    timed bonus:       duration, dmgPct, speedPct, gain (resource)
 //   field   ground effect:     radius, duration, tick, mult, slow
 //   trap    triggered mine:    radius, mult, root, life
+//   aura    switch a standing power on or off: aura (see auras.js)
+//   release a heavy slam that lets the auras burst: radius, mult
 
 export const SKILL_LEVELS = [1, 2, 4, 6];
 export const MAX_RANK = 5;
@@ -68,6 +70,25 @@ export const CLASSES = {
       { id: "baychong", name: "Bẫy Chông", desc: "Đặt bẫy chông tre: nổ và giữ chân kẻ thù dẫm vào.", kind: "trap", cost: 30, cd: 7, cast: 0.3, radius: 2.0, mult: 2.6, root: 1.6, life: 20 },
     ],
   },
+};
+
+CLASSES.hophap = {
+  id: "hophap",
+  name: "Hộ Pháp",
+  title: "Người giữ hào quang",
+  desc: "Vệ sĩ chùy đồng và khiên. Đổi hào quang theo thế trận: thủ, đốt, hay chữa lành.",
+  weapons: ["chuy"],
+  colors: { body: "#c9a227", trim: "#ffe9a0", cloth: "#e8e0cc", skin: "#d9a774" },
+  base: { hp: 135, hpLvl: 17, armor: 10, armorLvl: 2.2, speed: 3.8, aps: 1.3 },
+  resource: { name: "Tín Tâm", color: "#f2d675", max: 100, start: 100, regen: 6, onHit: 4, onHitCap: 8 },
+  starter: "chuy",
+  basic: { name: "Giáng Chùy", kind: "melee", range: 1.65, arc: 1.7, mult: 1.1 },
+  skills: [
+    { id: "kimcang", name: "Kim Cang", desc: "Hào quang giáp đồng: thêm giáp, khó bị đẩy lùi. Nhấn lại để tắt.", kind: "aura", aura: "kimcang", cost: 10, cd: 1, cast: 0.15 },
+    { id: "hoaduong", name: "Hỏa Dương", desc: "Hào quang lửa: thiêu mọi kẻ đứng trong vòng. Nhấn lại để tắt.", kind: "aura", aura: "hoaduong", cost: 10, cd: 1, cast: 0.15 },
+    { id: "tubi", name: "Từ Bi", desc: "Hào quang sen: chậm rãi hồi Sinh Lực. Nhấn lại để tắt.", kind: "aura", aura: "tubi", cost: 10, cd: 1, cast: 0.15 },
+    { id: "giangma", name: "Giáng Ma", desc: "Giáng chùy và trút hào quang đang bật: choáng, nổ lửa hoặc hồi máu.", kind: "release", cost: 35, cd: 6, cast: 0.35, radius: 3.0, mult: 2.2 },
+  ],
 };
 
 export const CLASS_IDS = Object.keys(CLASSES);

@@ -11,6 +11,7 @@ const ITEM_ART = {
   riu: `<rect x="22" y="8" width="4" height="34" rx="1" fill="#5a3a1a"/><path d="M26 10 Q42 12 40 26 Q34 20 26 22 Z" fill="#b8bcc2"/><path d="M26 10 Q36 13 37 20" stroke="#e5e7ea" stroke-width="1.5" fill="none"/>`,
   truong: `<rect x="22" y="12" width="4" height="32" rx="1" fill="#6b4a24"/><circle cx="24" cy="10" r="7" fill="#7fc8ff" opacity="0.5"/><circle cx="24" cy="10" r="4" fill="#cfeaff"/><path d="M17 16 Q24 20 31 16" stroke="#d9b44a" stroke-width="2" fill="none"/>`,
   no: `<rect x="8" y="22" width="30" height="4" rx="1" fill="#6b4a24"/><path d="M34 8 Q26 24 34 40" stroke="#c9a24a" stroke-width="3" fill="none"/><path d="M34 8 L16 24 L34 40" stroke="#e9dcc0" stroke-width="1" fill="none"/><path d="M12 24 L4 24" stroke="#e9c46a" stroke-width="2"/>`,
+  chuy: `<rect x="22" y="20" width="4" height="24" rx="1" fill="#6b4a24"/><circle cx="24" cy="14" r="10" fill="#d9a441"/><g fill="#f6d98a"><path d="M24 1 L27 6 L21 6 Z"/><path d="M37 14 L32 17 L32 11 Z"/><path d="M11 14 L16 11 L16 17 Z"/></g><circle cx="24" cy="14" r="4" fill="none" stroke="#6b4a24" stroke-width="1.5"/>`,
   mu: `<path d="M12 30 Q12 14 24 14 Q36 14 36 30 Z" fill="#b8873a"/><rect x="10" y="29" width="28" height="4" rx="1" fill="#7a2e1f"/><path d="M18 14 Q16 6 12 4 M24 14 Q24 5 24 2 M30 14 Q32 6 36 4" stroke="#e9c46a" stroke-width="2.4" fill="none"/>`,
   giap: `<path d="M12 10 L20 8 Q24 12 28 8 L36 10 L38 38 L10 38 Z" fill="#a8772f"/><g stroke="#e9c46a" stroke-width="1" fill="none"><path d="M13 18 Q18 21 24 18 Q30 21 35 18"/><path d="M12 25 Q18 28 24 25 Q30 28 36 25"/><path d="M11 32 Q18 35 24 32 Q30 35 37 32"/></g>`,
   aodan: `<path d="M12 10 L20 8 Q24 12 28 8 L36 10 L38 38 L10 38 Z" fill="#7a2e1f"/><path d="M24 12 L24 38" stroke="#e9c46a" stroke-width="1.5"/><circle cx="24" cy="20" r="3" fill="none" stroke="#e9c46a"/>`,
@@ -40,6 +41,10 @@ const SKILL_ART = {
   muaten: `<g stroke="#e9c46a" stroke-width="2"><path d="M8 40 L40 8"/><path d="M8 40 L44 22"/><path d="M8 40 L26 4"/><path d="M8 40 L44 34"/><path d="M8 40 L14 4"/></g>`,
   luibuoc: `<path d="M36 36 Q20 6 8 20" stroke="#cdd6c0" stroke-width="3" fill="none" stroke-dasharray="4 3"/><path d="M8 20 L6 11 L15 14 Z" fill="#cdd6c0"/><circle cx="36" cy="38" r="6" fill="#8f8a82" opacity="0.7"/>`,
   baychong: `<g fill="#8aa05a"><path d="M8 40 L11 22 L14 40 Z"/><path d="M16 40 L20 14 L24 40 Z"/><path d="M26 40 L30 18 L34 40 Z"/><path d="M34 40 L38 24 L41 40 Z"/></g><rect x="4" y="39" width="40" height="4" fill="#5a4026"/>`,
+  kimcang: `<circle cx="24" cy="24" r="18" fill="none" stroke="#f2c94c" stroke-width="2.5"/><circle cx="24" cy="24" r="10" fill="none" stroke="#f2c94c" stroke-width="1.5"/><path d="M24 14 L27 21 L34 24 L27 27 L24 34 L21 27 L14 24 L21 21 Z" fill="#ffe9a0"/>`,
+  hoaduong: `<ellipse cx="24" cy="34" rx="18" ry="8" fill="none" stroke="#ff6a2a" stroke-width="2.5"/><path d="M24 6 Q14 22 24 34 Q34 22 24 6 Z" fill="#ff8a3a"/><path d="M24 18 Q19 27 24 33 Q29 27 24 18 Z" fill="#ffe7a0"/><path d="M10 22 Q6 30 11 34 Q15 29 10 22 Z M38 22 Q34 30 39 34 Q43 29 38 22 Z" fill="#e2421b"/>`,
+  tubi: `<ellipse cx="24" cy="36" rx="18" ry="7" fill="none" stroke="#8fe0a0" stroke-width="2.5"/><g fill="#c8f4d0"><path d="M24 8 Q16 20 24 32 Q32 20 24 8 Z"/><path d="M8 18 Q10 30 22 32 Q20 20 8 18 Z" opacity="0.85"/><path d="M40 18 Q38 30 26 32 Q28 20 40 18 Z" opacity="0.85"/></g>`,
+  giangma: `<circle cx="24" cy="12" r="8" fill="#d9a441"/><rect x="22" y="2" width="4" height="4" fill="#f6d98a"/><path d="M24 20 L24 30" stroke="#f6d98a" stroke-width="3"/><g stroke="#ffe9a0" stroke-width="2.5" fill="none"><path d="M6 38 L16 32"/><path d="M42 38 L32 32"/><path d="M14 44 L20 34"/><path d="M34 44 L28 34"/></g>`,
 };
 
 export function skillIcon(id, size = 40) {
@@ -48,12 +53,14 @@ export function skillIcon(id, size = 40) {
 
 export const BASIC_ICONS = {
   lactuong: ITEM_ART.kiem,
+  hophap: ITEM_ART.chuy,
   phapsu: `<circle cx="24" cy="24" r="9" fill="#6fc0ff" opacity="0.5"/><circle cx="24" cy="24" r="5" fill="#e6f6ff"/><path d="M6 24 L15 24" stroke="#6fc0ff" stroke-width="3"/>`,
   xathu: `<path d="M6 24 L38 24" stroke="#e9c46a" stroke-width="3"/><path d="M38 19 L44 24 L38 29 Z" fill="#d9a441"/>`,
 };
 export const basicIcon = (cls, size = 40) => svg(`<rect x="0" y="0" width="48" height="48" rx="8" fill="#1d1712"/>${BASIC_ICONS[cls] ?? ""}`, size);
 
 const PORTRAITS = {
+  hophap: `<rect width="96" height="96" rx="14" fill="#241d0c"/><circle cx="48" cy="46" r="34" fill="none" stroke="#f2c94c" stroke-width="2" opacity="0.6"/><circle cx="48" cy="46" r="40" fill="none" stroke="#f2c94c" stroke-width="1" opacity="0.35"/><circle cx="48" cy="102" r="42" fill="#e8e0cc"/><path d="M38 66 L48 92 L58 66 Z" fill="#c9a227"/><circle cx="48" cy="48" r="17" fill="#d9a774"/><path d="M30 44 Q32 22 48 22 Q64 22 66 44 Q48 34 30 44 Z" fill="#c9a227"/><circle cx="48" cy="22" r="5" fill="#ffe9a0"/><circle cx="54" cy="49" r="2.4" fill="#1b1410"/><circle cx="20" cy="76" r="14" fill="#c9a227"/><circle cx="20" cy="76" r="8" fill="none" stroke="#ffe9a0" stroke-width="2"/>`,
   lactuong: `<rect width="96" height="96" rx="14" fill="#2a1a12"/><circle cx="48" cy="100" r="40" fill="#b8873a"/><circle cx="48" cy="52" r="18" fill="#d9a774"/><rect x="30" y="36" width="36" height="6" fill="#7a2e1f"/><g stroke="#e9c46a" stroke-width="4" fill="none" stroke-linecap="round"><path d="M36 36 Q30 18 22 10"/><path d="M42 36 Q40 14 36 4"/><path d="M48 36 Q48 14 48 2"/><path d="M54 36 Q56 14 60 4"/><path d="M60 36 Q66 18 74 10"/></g><circle cx="55" cy="52" r="2.5" fill="#1b1410"/><circle cx="48" cy="84" r="8" fill="none" stroke="#e9c46a" stroke-width="2"/>`,
   phapsu: `<rect width="96" height="96" rx="14" fill="#151a2e"/><ellipse cx="22" cy="66" rx="16" ry="20" fill="#8a6a2e"/><g fill="none" stroke="#e7c76a" stroke-width="1.5"><ellipse cx="22" cy="66" rx="11" ry="14"/><ellipse cx="22" cy="66" rx="5" ry="7"/></g><path d="M20 100 L30 46 L66 46 L76 100 Z" fill="#2f3f73"/><path d="M30 52 Q48 10 66 52 Z" fill="#1c2547"/><circle cx="48" cy="54" r="13" fill="#d6a37a"/><circle cx="53" cy="54" r="2.2" fill="#1b1410"/><rect x="74" y="20" width="4" height="76" fill="#6b4a24"/><circle cx="76" cy="18" r="10" fill="#7fc8ff" opacity="0.5"/><circle cx="76" cy="18" r="5" fill="#e6f6ff"/>`,
   xathu: `<rect width="96" height="96" rx="14" fill="#13200f"/><circle cx="48" cy="100" r="38" fill="#3f6b3a"/><circle cx="48" cy="54" r="16" fill="#d4a070"/><circle cx="40" cy="38" r="8" fill="#2b2118"/><rect x="32" y="40" width="32" height="4" fill="#c9a24a"/><circle cx="54" cy="54" r="2.4" fill="#1b1410"/><rect x="40" y="74" width="46" height="6" rx="2" fill="#6b4a24"/><path d="M80 58 Q70 77 80 96" stroke="#c9a24a" stroke-width="4" fill="none"/>`,

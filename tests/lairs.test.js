@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { CLASS_IDS } from "../src/core/classes.js";
 import { BOSS_FLOOR, floorOpen, LAIRS } from "../src/core/floors.js";
 import { fits, flood, lineClear } from "../src/core/grid.js";
 import { itemProblems, makeItem } from "../src/core/loot.js";
@@ -149,7 +150,7 @@ test("every creature has a drawing of its own", () => {
 });
 
 for (const f of LAIRS) test(`a geared hero of each class can clear ${f.name}, and the demon leaves a set piece`, () => {
-  for (const classId of ["lactuong", "phapsu", "xathu"]) {
+  for (const classId of CLASS_IDS) {
     const s = createGame({ seed: 1, classId });
     levelTo(s, 14);
     kitOut(s, 14);
@@ -273,7 +274,7 @@ const worn = (s, unique) => {
 };
 
 test("Tro Đế keeps the power of every demon still alive, and fights as your class", () => {
-  for (const [classId, move] of [["lactuong", "laominh"], ["phapsu", "samset"], ["xathu", "muaten"]]) {
+  for (const [classId, move] of [["lactuong", "laominh"], ["phapsu", "samset"], ["xathu", "muaten"], ["hophap", "giangma"]]) {
     const { s, boss } = lair(8, 2, classId);
     for (const name of ["flood", "split", "roots", move]) assert.ok(boss.boss.patterns[name], `${classId} ${name}`);
     assert.equal(boss.boss.patterns.split.type, "aotrode", "its copies look like itself");
@@ -302,7 +303,7 @@ test("Tro Đế's shadow wears your gear, then shows its true form and puts the 
 });
 
 test("every pattern Tro Đế can use runs for every class", () => {
-  for (const classId of ["lactuong", "phapsu", "xathu"]) {
+  for (const classId of CLASS_IDS) {
     for (const name of Object.keys(lair(8, 2, classId).boss.boss.patterns)) {
       const { s, boss } = lair(8, 2, classId);
       startBossPattern(s, boss, name);

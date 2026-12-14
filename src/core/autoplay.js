@@ -26,7 +26,9 @@ export function botInput(state, memo = {}) {
       const sk = cls.skills[slot];
       const crowd = near.filter((m) => dist(target, m) < 3).length;
       const useful =
-        sk.kind === "buff" ? d < 4
+        sk.kind === "aura" ? wantedAuras(h, near).includes(sk.aura) && !h.auras.some((a) => a.id === sk.aura)
+        : sk.kind === "release" ? d < sk.radius && (crowd >= 2 || target.boss || h.hp < h.stats.maxHp * 0.4)
+        : sk.kind === "buff" ? d < 4
           : sk.kind === "nova" ? near.filter((m) => dist(h, m) < sk.radius).length >= 2 || target.boss
             : sk.kind === "dash" && sk.away ? d < 2 && h.hp < h.stats.maxHp * 0.6
               : sk.kind === "dash" ? d > 2.5 && d < sk.dist
@@ -45,6 +47,17 @@ export function botInput(state, memo = {}) {
   const exit = state.exits.find((e) => e.kind === "stairs");
   if (exit) input.interact = exit.id;
   return input;
+}
+
+// The aura worth having now: heal when hurt, burn a crowd, otherwise stay armoured.
+function wantedAuras(h, near) {
+  const knows = (id) => CLASSES[h.classId].skills.some((sk, k) => sk.aura === id && h.ranks[k] > 0);
+  const hurt = h.hp < h.stats.maxHp * (h.auras.some((a) => a.id === "tubi") ? 0.85 : 0.45);
+  const list = [];
+  if (hurt && knows("tubi")) list.push("tubi");
+  if (near.length >= 2 && knows("hoaduong")) list.push("hoaduong");
+  list.push("kimcang", "hoaduong");
+  return list.filter(knows).slice(0, h.stats.bonuses.includes("hophap4") ? 2 : 1);
 }
 
 function nearestByMemory(state, alive, memo) {
