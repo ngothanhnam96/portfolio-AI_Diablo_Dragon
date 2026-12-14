@@ -64,7 +64,7 @@ An aura is a ring of light at the hero's feet, drawn at its true reach. See
 
 ```bash
 npm start    # http://127.0.0.1:5173
-npm test     # 117 tests, a few seconds, no dependencies
+npm test     # 118 tests, a few seconds, no dependencies
 ```
 
 ## What the tests prove

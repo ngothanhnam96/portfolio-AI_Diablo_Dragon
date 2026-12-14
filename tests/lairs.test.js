@@ -384,3 +384,28 @@ test("set pieces, uniques and slain demons survive a save", () => {
   assert.equal(back.stash[0].unique, "maotro");
   assert.deepEqual(back.slain, ["xichdiem", "hotinh"]);
 });
+
+test("Pháp Sư's bolts reach a heart behind the shielded trunk; arrows stop at it", () => {
+  for (const [classId, reaches] of [["phapsu", true], ["xathu", false]]) {
+    const s = createGame({ seed: 3, classId });
+    levelTo(s, 8);
+    s.bossDefeated = true;
+    enterFloor(s, 7);
+    const boss = bossOf(s);
+    heroHitMonster(s, boss, 1); // wake it, so the hearts grow
+    const hearts = s.monsters.filter((m) => m.type === "timmoc");
+    for (const o of s.monsters) if (o !== boss && o !== hearts[0]) o.dead = true;
+    const heart = hearts[0];
+    s.map.tiles.fill(1);
+    heart.x = boss.x + 3;
+    heart.y = boss.y;
+    s.hero.x = boss.x - 3;
+    s.hero.y = boss.y;
+    s.hero.hp = s.hero.stats.maxHp = 1e6;
+    boss.boss.cds = new Proxy({}, { get: () => 99 }); // hold its attacks
+    step(s, DT, { attackAt: { x: heart.x, y: heart.y } });
+    for (let t = 0; t < 1.5; t += DT) step(s, DT, {});
+    assert.equal(heart.hp < heart.stats.maxHp, reaches, classId);
+    assert.equal(boss.hp, boss.stats.maxHp);
+  }
+});

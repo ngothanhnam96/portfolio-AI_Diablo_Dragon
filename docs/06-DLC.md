@@ -20,6 +20,9 @@ in `src/core/bosses.js`: phases, patterns and text.
 Tro Đế opens with the other lairs and scales like depth 6. Every demon still alive gives it
 that demon's attack (flood, copies or roots) and 15% more health.
 
+Pháp Sư's Linh Tiễn and Hỏa Phù fly through Mộc Tinh while a heart shields it, so a heart on
+the far side of the trunk can still be hit.
+
 ## Set items
 
 Green "Bộ" items are never rolled at random: a lair boss always leaves one (a piece not yet

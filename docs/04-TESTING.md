@@ -1,6 +1,6 @@
 # 04 · Testing
 
-`npm test` runs `node --test`: 117 tests, a few seconds, no dependencies.
+`npm test` runs `node --test`: 118 tests, a few seconds, no dependencies.
 
 | Suite | What it proves |
 |-------|----------------|
@@ -34,7 +34,8 @@ goes back to town and aims perfectly. Measured on seeds 1–4 for each class:
 
 With the two newer heroes (5 seeds each, lair runs in Quý gear at level 12–14) the bot beat
 every boss with Hộ Pháp and Võ Tăng, in times close to the other three. The one weak result
-was Pháp Sư against Mộc Tinh: 2 of 5.
+was Pháp Sư against Mộc Tinh (21–23 of 30 at levels 12 and 14): the surviving heart sat behind
+the trunk, which stopped every bolt. With bolts passing a shielded boss it wins 30 of 30.
 
 So a player who goes back to town for potions and gear and steps out of the red circles should
 reach the dragon around level 8–10. Real players have not tested this yet.

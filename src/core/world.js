@@ -768,6 +768,7 @@ function fireHeroProjectiles(state, angle, spec, mult) {
       pierce: (spec.pierce ?? 0) + (h.stats.bonuses.includes("kimquy2") ? 1 : 0),
       bounce: spec.id === "muaten" && h.stats.bonuses.includes("kimquy4") ? 2 : 0,
       explode: spec.explode ?? 0,
+      slips: spec.slips ?? false,
       look: spec.look ?? "bolt",
       hit: [],
     });
@@ -1551,6 +1552,8 @@ function tickProjectiles(state, dt) {
         for (const m of state.monsters) {
           if (m.dead || p.hit.includes(m.id)) continue;
           if (Math.hypot(m.x - p.x, m.y - p.y) > m.r + p.r) continue;
+          // Pháp Sư's spirits and talismans go on to the heart behind the trunk.
+          if (p.slips && isShielded(state, m)) continue;
           if (p.explode) { burst(state, p); alive = false; break; }
           p.hit.push(m.id);
           heroHitMonster(state, m, p.mult, p.element);

@@ -1,7 +1,8 @@
 // The heroes of Làng Đá Ong. Each has a basic attack (left click) and four skills
 // (keys 1–4; right click casts the one bound to it). Skill kinds are carried out in world.js:
 //   melee   arc in front:      range, arc (radians), mult
-//   proj    projectiles:       speed, range, mult, count, spread, pierce, explode, burn
+//   proj    projectiles:       speed, range, mult, count, spread, pierce, explode, burn,
+//                              slips (flies past a boss that cannot be hurt behind its hearts)
 //   dash    move then strike:  dist, radius, mult, away (leap backwards from the cursor)
 //   nova    around the hero:   radius, mult, stun, slow, knock
 //   chain   jumping lightning: range, jumps, jumpRange, mult
@@ -48,9 +49,9 @@ export const CLASSES = {
     base: { hp: 92, hpLvl: 12, armor: 4, armorLvl: 1, speed: 3.9, aps: 1.35 },
     resource: { name: "Linh Lực", color: "#5fb4ff", max: 100, start: 100, regen: 7, onHit: 0, onHitCap: 0 },
     starter: "truong",
-    basic: { name: "Linh Tiễn", kind: "proj", speed: 11, range: 8, mult: 0.85, count: 1, spread: 0, look: "spirit" },
+    basic: { name: "Linh Tiễn", kind: "proj", speed: 11, range: 8, mult: 0.85, count: 1, spread: 0, look: "spirit", slips: true },
     skills: [
-      { id: "hoaphu", name: "Hỏa Phù", desc: "Ném lá bùa lửa nổ tung khi trúng, thiêu cả vùng.", kind: "proj", cost: 16, cd: 0, cast: 0.25, speed: 9, range: 9, mult: 1.5, count: 1, spread: 0, explode: 1.7, element: "fire", look: "fire" },
+      { id: "hoaphu", name: "Hỏa Phù", desc: "Ném lá bùa lửa nổ tung khi trúng, thiêu cả vùng. Bay xuyên qua trùm đang được tim che chở.", kind: "proj", cost: 16, cd: 0, cast: 0.25, speed: 9, range: 9, mult: 1.5, count: 1, spread: 0, explode: 1.7, element: "fire", look: "fire" },
       { id: "samset", name: "Sấm Sét", desc: "Tia sét nhảy qua nhiều kẻ thù liền nhau.", kind: "chain", cost: 22, cd: 1.0, cast: 0.2, range: 8, jumps: 4, jumpRange: 3.5, mult: 1.4, element: "lightning" },
       { id: "vongtrong", name: "Vòng Trống", desc: "Sóng âm trống đồng đẩy lùi và làm chậm kẻ thù.", kind: "nova", cost: 25, cd: 6, cast: 0.25, radius: 3.4, mult: 0.9, knock: 2.6, slow: 0.5, slowTime: 2.5 },
       { id: "loitran", name: "Lôi Trận", desc: "Gọi trận sấm giáng liên tục xuống một vùng.", kind: "field", cost: 40, cd: 10, cast: 0.35, radius: 2.4, duration: 4, tick: 0.5, mult: 0.75, element: "lightning", look: "storm" },
