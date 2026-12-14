@@ -14,6 +14,8 @@ export const SET_MATERIALS = {
   phudong: { rank: 3, metal: "#5f6b78", dark: "#2f3742", bright: "#b9f08a", glow: "#4fd67a" },
   dongson: { rank: 3, metal: "#2f8f84", dark: "#14524c", bright: "#f0cf7a", glow: "#4fe0c8" },
   kimquy: { rank: 3, metal: "#b0a53a", dark: "#4f5a1c", bright: "#fff09a", glow: "#d8e04a" },
+  hophap: { rank: 3, metal: "#d8d0b8", dark: "#7a6a3a", bright: "#fff2a0", glow: "#ffe066" },
+  lahan: { rank: 3, metal: "#b5561a", dark: "#5c2608", bright: "#ffd59a", glow: "#7fe0c8" },
   lachong: { rank: 3, metal: "#c8283a", dark: "#6a0f1c", bright: "#fff0e0", glow: "#ff6a7a" },
 };
 

@@ -609,7 +609,7 @@ function basicAttack(state, x, y, target) {
     if (b.combo) {
       h.combo = (h.comboT > 0 ? h.combo : 0) + 1;
       h.comboT = COMBO_HOLD;
-      strike = h.combo % b.combo.every === 0;
+      strike = h.combo % (h.stats.bonuses.includes("lahan4") ? 2 : b.combo.every) === 0;
     }
     const hits = meleeArc(state, h.x, h.y, angle, b.range, b.arc, strike ? b.mult * b.combo.mult : b.mult, "physical", target);
     emit(state, { k: "swing", x: h.x, y: h.y, angle, arc: b.arc, range: b.range, hits, cls: h.classId, big: strike });

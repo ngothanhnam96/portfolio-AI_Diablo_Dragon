@@ -35,11 +35,13 @@ export function heroStats(hero) {
     + items.reduce((s, i) => s + (i.hp ?? 0), 0) + sumAffix(items, "hp")) * (bonuses.includes("lachong2") ? 1.12 : 1));
   const powers = items.map((i) => i.power).filter(Boolean);
   const uniques = items.map((i) => i.unique).filter(Boolean);
+  // La Hán, two pieces: Khí stops draining (other resources are left alone).
+  const regen = bonuses.includes("lahan2") ? Math.max(0, cls.resource.regen) : cls.resource.regen;
   return {
     maxHp: uniques.includes("duoiho") ? Math.round(maxHp * 0.88) : maxHp,
     uniques,
     maxRes: cls.resource.max,
-    resRegen: cls.resource.regen * (cls.resource.regen > 0 ? 1 + sumAffix(items, "resRegen") / 100 : 1) * (bonuses.includes("dongson2") ? 1.3 : 1),
+    resRegen: regen * (regen > 0 ? 1 + sumAffix(items, "resRegen") / 100 : 1) * (bonuses.includes("dongson2") ? 1.3 : 1),
     resOnHit: cls.resource.onHit * (1 + sumAffix(items, "resRegen") / 100),
     armor: Math.round(armor),
     dmgMin: dmg[0] + flat,

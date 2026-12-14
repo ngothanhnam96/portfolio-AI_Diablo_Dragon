@@ -23,4 +23,7 @@
 | T-20 | Ngư Tinh, set items and the Phù Đổng set | ✅ |
 | T-21 | Hồ Tinh, Mộc Tinh; the Đông Sơn, Kim Quy and Lạc Hồng sets | ✅ |
 | T-22 | Tro Đế and four unique items | ✅ |
+| T-23 | Auras: a switchable ring of power at the hero's feet | ✅ |
+| T-24 | Two more heroes: Hộ Pháp (auras) and Võ Tăng (combos) | ✅ |
+| T-25 | The Hộ Pháp and La Hán sets | ✅ |
 | T-18 | Next: real playtesting for balance (the numbers are tuned with the bot, see 04-TESTING) | ⏳ |

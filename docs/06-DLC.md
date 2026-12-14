@@ -31,6 +31,8 @@ owned, if any), and lair elites sometimes do. Bonuses count different pieces wor
 | Phù Đổng | Lạc Tướng | 2: +25% armour · 4: Lao Mình leaves a trail of fire |
 | Đông Sơn | Pháp Sư | 2: +30% Linh Lực regeneration · 4: every third skill is cast again |
 | Kim Quy | Xạ Thủ | 2: bolts pierce one more · 4: Mưa Tên bolts turn off walls |
+| Hộ Pháp | Hộ Pháp | 2: auras 30% wider and 25% stronger · 4: two auras at once |
+| La Hán | Võ Tăng | 2: Khí no longer drains · 4: every second punch is the heavy one |
 | Lạc Hồng (two rings, amulet) | everyone | 2: +12% health · 3: survive one killing blow per floor |
 
 ## Unique items

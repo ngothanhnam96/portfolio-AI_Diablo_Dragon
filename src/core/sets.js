@@ -46,6 +46,34 @@ export const SETS = {
       { count: 4, id: "kimquy4", text: "Mưa Tên nảy khỏi tường." },
     ],
   },
+  hophap: {
+    name: "Bộ Hộ Pháp",
+    classId: "hophap",
+    pieces: [
+      { id: "mu", base: "mu", name: "Mũ Hộ Pháp" },
+      { id: "giap", base: "giap", name: "Giáp Kim Thân" },
+      { id: "gang", base: "gang", name: "Găng Hộ Pháp" },
+      { id: "hai", base: "giay", name: "Hài Hộ Pháp" },
+    ],
+    bonuses: [
+      { count: 2, id: "hophap2", text: "Hào quang rộng hơn 30% và mạnh hơn 25%" },
+      { count: 4, id: "hophap4", text: "Bật được hai hào quang cùng lúc." },
+    ],
+  },
+  lahan: {
+    name: "Bộ La Hán",
+    classId: "votang",
+    pieces: [
+      { id: "mu", base: "mu", name: "Mũ Tỳ Lư" },
+      { id: "ao", base: "aodan", name: "Áo Cà Sa La Hán" },
+      { id: "gang", base: "gang", name: "Thiết Thủ La Hán" },
+      { id: "hai", base: "giay", name: "Hài Cỏ La Hán" },
+    ],
+    bonuses: [
+      { count: 2, id: "lahan2", text: "Khí không còn tự tan" },
+      { count: 4, id: "lahan4", text: "Cứ đòn thứ hai là một đòn nặng." },
+    ],
+  },
   lachong: {
     name: "Bộ Lạc Hồng",
     classId: null,

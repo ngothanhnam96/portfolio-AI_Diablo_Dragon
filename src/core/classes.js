@@ -1,4 +1,4 @@
-// Three heroes of Làng Đá Ong. Each has a basic attack (left click) and four skills
+// The heroes of Làng Đá Ong. Each has a basic attack (left click) and four skills
 // (keys 1–4; right click casts the one bound to it). Skill kinds are carried out in world.js:
 //   melee   arc in front:      range, arc (radians), mult
 //   proj    projectiles:       speed, range, mult, count, spread, pierce, explode, burn

@@ -21,6 +21,14 @@ warriors, the magic crossbow, river dragons).
 Skills unlock at levels 1, 2, 4 and 6. Every level gives a skill point, and each skill goes to
 rank 5.
 
+| Hero | Plays as | Skills |
+|------|----------|--------|
+| 🛡 Hộ Pháp, keeper of auras | Melee, tough. Tín Tâm refills slowly | Kim Cang (armour aura), Hỏa Dương (fire aura), Từ Bi (healing aura), Giáng Ma (slam that releases the aura) |
+| 👊 Võ Tăng, mountain monk | Melee, fast. Khí builds on hits and drains at rest | Thiết Côn (staff sweep), Phi Cước (flying kicks), Kim Chung Tráo (golden bell), Vạn Phật Chưởng (giant palm) |
+
+An aura is a ring of light at the hero's feet, drawn at its true reach. See
+[07-HEROES](docs/07-HEROES.md).
+
 ## Features
 
 - **Isometric 2.5D view:** depth-sorted walls, pillars and figures; walls in front of the hero
@@ -40,7 +48,7 @@ rank 5.
   shows the gear they wear.
 - **Tam Tinh, the expansion:** after the dragon, three demons of the old tales wake: Ngư Tinh
   floods the arena, Hồ Tinh hides among copies that cast no shadow, Mộc Tinh grows root walls
-  around its hearts. Behind them sits Tro Đế, who first fights as your own shadow. Four item
+  around its hearts. Behind them sits Tro Đế, who first fights as your own shadow. Six item
   sets and four unique items come from them. See [06-DLC](docs/06-DLC.md).
 - **The village:** the smithy sells gear and potions and buys your loot; the family chest keeps
   items; the dragon-vein well takes you to any floor you have reached; the elder tells the story.
@@ -56,7 +64,7 @@ rank 5.
 
 ```bash
 npm start    # http://127.0.0.1:5173
-npm test     # 100 tests, a few seconds, no dependencies
+npm test     # 117 tests, a few seconds, no dependencies
 ```
 
 ## What the tests prove

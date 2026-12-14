@@ -5,6 +5,9 @@ import { addTelegraph, createGame, enterFloor, heroTakeHit, setAura, spawnMonste
 import { drawAura } from "../src/ui/aura.js";
 import { recorder } from "./support/paint.js";
 import { levelTo } from "./support/play.js";
+import { makeItem } from "../src/core/loot.js";
+import { makeRng } from "../src/core/rng.js";
+import { equipItem, unequip } from "../src/core/world.js";
 
 const DT = 1 / 60;
 const run = (s, seconds) => { for (let t = 0; t < seconds; t += DT) step(s, DT, {}); };
@@ -117,4 +120,28 @@ test("an aura that is on grows when its skill is ranked up", () => {
   assert.ok(spendSkillPoint(s, 0));
   assert.equal(s.hero.auras[0].rank, 2);
   assert.ok(s.hero.stats.armor > armor);
+});
+
+test("the Hộ Pháp set widens auras and allows two; taking it off puts one out", () => {
+  const s = createGame({ seed: 3, classId: "hophap" });
+  enterFloor(s, 1);
+  levelTo(s, 8);
+  s.hero.ranks = [1, 1, 1, 1];
+  const r = makeRng(5);
+  const wear = (p) => {
+    s.hero.inventory.push(makeItem(r, { set: "hophap", piece: p, ilvl: 8, id: `hp-${p}` }));
+    assert.ok(equipItem(s, `hp-${p}`).ok, p);
+  };
+  wear("mu");
+  wear("giap");
+  assert.deepEqual(s.hero.stats.bonuses, ["hophap2"]);
+  wear("gang");
+  wear("hai");
+  setAura(s, "kimcang", 1);
+  setAura(s, "hoaduong", 1);
+  assert.deepEqual(s.hero.auras.map((a) => a.id), ["kimcang", "hoaduong"]);
+  unequip(s, "head");
+  unequip(s, "hands");
+  unequip(s, "feet");
+  assert.equal(s.hero.auras.length, 1);
 });

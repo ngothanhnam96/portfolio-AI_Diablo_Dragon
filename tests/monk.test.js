@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { CLASSES } from "../src/core/classes.js";
-import { castSkill, COMBO_HOLD, createGame, enterFloor, heroTakeHit, spawnMonster, step } from "../src/core/world.js";
+import { castSkill, equipItem, COMBO_HOLD, createGame, enterFloor, heroTakeHit, spawnMonster, step } from "../src/core/world.js";
+import { makeItem } from "../src/core/loot.js";
+import { makeRng } from "../src/core/rng.js";
 import { drawBell, drawPalm } from "../src/ui/aura.js";
 import { recorder } from "./support/paint.js";
 import { levelTo } from "./support/play.js";
@@ -102,4 +104,29 @@ test("the bell and the palm draw finite shapes", () => {
     assert.doesNotMatch(text(), /NaN|undefined/);
     assert.ok(text().split(";").length > 5);
   }
+});
+
+const wear = (s, pieces) => {
+  const r = makeRng(3);
+  for (const p of pieces) {
+    s.hero.inventory.push(makeItem(r, { set: "lahan", piece: p, ilvl: 8, id: `lahan-${p}` }));
+    assert.ok(equipItem(s, `lahan-${p}`).ok, p);
+  }
+};
+
+test("La Hán: Khí stops draining at two pieces, every second punch is heavy at four", () => {
+  const s = monk();
+  wear(s, ["mu", "ao"]);
+  assert.equal(s.hero.stats.resRegen, 0);
+  wear(s, ["gang", "hai"]);
+  dummy(s, 11, 10);
+  const big = [];
+  for (let k = 0; k < 4; k++) {
+    s.hero.cds.basic = 0;
+    s.hero.busy = 0;
+    step(s, DT, { attackAt: { x: 11, y: 10 } });
+    big.push(...s.events.filter((e) => e.k === "swing").map((e) => e.big));
+    s.events.length = 0;
+  }
+  assert.deepEqual(big, [false, true, false, true]);
 });
