@@ -193,6 +193,17 @@ function headgear(ctx, h, c, look) {
     ctx.fillRect(-5.5, -47, 12.5, 2);
     return;
   }
+  if (h.classId === "votang") {
+    // A monk's five-petal crown, taller on better helms. No plumes.
+    const tall = 8 + helm.rank * 1.4;
+    for (const [dx, k] of [[-6, 0.6], [6, 0.6], [-3.2, 0.82], [3.2, 0.82], [0, 1]]) {
+      poly(ctx, helm.metal, [[1 + dx - 2.6, -46], [1 + dx * 1.15, -46 - tall * k], [1 + dx + 2.6, -46]]);
+      dot(ctx, helm.bright, 1 + dx, -49, 1);
+    }
+    ctx.fillStyle = helm.dark;
+    ctx.fillRect(-6.6, -46.5, 15.2, 2.8);
+    return;
+  }
   // The feathered crown: more and longer feathers on better helms.
   const half = helm.rank >= 2 ? 3 : 2;
   const reach = 1 + helm.rank * 0.12;
