@@ -274,14 +274,38 @@ export function victoryPanel(state) {
   </div>`;
 }
 
-export function titleScreen(saveInfo) {
+/**
+ * The title screen. `heroes` is the roster in display order ({ id, save }, the hero played last
+ * first); `confirmId` is the hero whose delete is waiting for a second tap; `max` is the roster
+ * size limit. A full roster keeps the button but explains itself instead of replacing anyone.
+ */
+export function titleScreen(heroes = [], { confirmId = null, max = 6 } = {}) {
+  const full = heroes.length >= max;
+  const rows = heroes.map(({ id, save }, i) => {
+    const name = heroLabel(save.hero);
+    if (id === confirmId) {
+      return `<li class="hero-row confirm" role="group" aria-label="${esc(name)}">
+        <p>Xóa vĩnh viễn <b>${esc(name)}</b> (cấp ${save.hero.level})? Không lấy lại được.</p>
+        <button class="btn small danger" data-act="deleteHero" data-id="${esc(id)}" autofocus>${line("close", 14)}Xóa hẳn</button>
+        <button class="btn small" data-act="keepHero">Giữ lại</button>
+      </li>`;
+    }
+    return `<li class="hero-row${i === 0 ? " last" : ""}">
+      <button class="hero-play" data-act="play" data-id="${esc(id)}" ${i === 0 ? "autofocus" : ""} aria-label="Chơi ${esc(name)}, cấp ${save.hero.level}">
+        ${portrait(save.hero.classId, 44)}
+        <span class="hero-info"><strong>${esc(name)}</strong><small>Cấp ${save.hero.level} · ${esc(saveWhere(save))}</small></span>
+        ${i === 0 ? `<em>Lần chơi gần nhất</em>` : `<span class="hero-go">${line("play", 18)}</span>`}
+      </button>
+      <button class="btn small ghost hero-del" data-act="askDelete" data-id="${esc(id)}" aria-label="Xóa ${esc(name)}" title="Xóa nhân vật này">${line("close", 14)}</button>
+    </li>`;
+  }).join("");
   return `<div class="title-card">
     <div class="title-logo" aria-hidden="true"></div>
     <h1>Long Mạch<span>Tro Tàn Rồng Lửa</span></h1>
     <p class="lede">Rồng lửa Xích Diệm, kẻ giữ mạch đất, đã bị tro đen nuốt chửng. Xuống bốn tầng hang sâu dưới núi Long Mạch, hạ bầy quái và giải thoát con rồng.</p>
+    ${heroes.length ? `<h2 class="roster-title">Anh hùng của bạn <small>${heroes.length}/${max}</small></h2><ul class="roster">${rows}</ul>` : ""}
     <div class="menu-list">
-      ${saveInfo ? `<button class="btn wide primary" data-act="continue" autofocus><span class="btn-label">${line("play")}Chơi tiếp</span><small>${esc(saveInfo)}</small></button>` : ""}
-      <button class="btn wide ${saveInfo ? "" : "primary"}" data-act="newGame" ${saveInfo ? "" : "autofocus"}>${line("swords")}Hành trình mới</button>
+      <button class="btn wide ${heroes.length ? "" : "primary"}" data-act="newGame" ${heroes.length ? "" : "autofocus"} ${full ? 'aria-disabled="true"' : ""}>${line("swords")}Anh hùng mới${full ? `<small>Đã đủ ${max} anh hùng — xóa bớt một người để tạo thêm</small>` : heroes.length ? "<small>Anh hùng cũ vẫn được giữ nguyên</small>" : ""}</button>
       <button class="btn wide ghost" data-act="help">${line("keyboard")}Điều khiển</button>
     </div>
   </div>`;
@@ -307,11 +331,13 @@ export function classSelect(chosen = "lactuong", name = "") {
   </div>`;
 }
 
+export function saveWhere(save) {
+  return save.floor > FLOORS.length ? floorDef(save.floor).name : save.floor > 0 ? `tầng ${save.floor}` : "ở làng";
+}
+
 export function saveSummary(save) {
   if (!save) return "";
-  const cls = CLASSES[save.hero.classId];
-  const where = save.floor > FLOORS.length ? floorDef(save.floor).name : save.floor > 0 ? `tầng ${save.floor}` : "ở làng";
-  return `${heroLabel(save.hero)} cấp ${save.hero.level} · ${where}`;
+  return `${heroLabel(save.hero)} cấp ${save.hero.level} · ${saveWhere(save)}`;
 }
 
 // "Name · Class", or just the class when the hero kept the class name.

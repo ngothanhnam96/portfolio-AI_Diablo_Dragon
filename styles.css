@@ -345,3 +345,27 @@ body.bigmap #minimap { width: min(420px, 60vw); height: min(420px, 60vw); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .noscript { position: fixed; inset: 0; display: grid; place-items: center; }
+
+/* ----------------------------------------------------------------- hero roster (title) */
+.roster-title { font-size: 1.25rem !important; margin: 4px 0 10px !important; display: flex; justify-content: center; align-items: baseline; gap: 10px; }
+.roster-title small { font-family: var(--font); font-size: 0.8rem; color: var(--muted); font-weight: 400; }
+.roster { scrollbar-width: thin; scrollbar-color: #6a4a2a transparent; list-style: none; margin: 0 0 14px; padding: 0 2px 2px; display: grid; gap: 8px; max-height: min(288px, 34vh); overflow-y: auto; }
+.hero-row { display: flex; gap: 8px; align-items: stretch; }
+.hero-play { appearance: none; flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 10px; text-align: left; color: var(--text); cursor: pointer;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; transition: transform 0.12s var(--ease), border-color 0.16s var(--ease), background 0.16s var(--ease); }
+.hero-play:hover { border-color: var(--line-strong); background: rgba(58, 36, 22, 0.95); }
+.hero-play:active { transform: translateY(1px); }
+.hero-row.last .hero-play { border-color: var(--ember); box-shadow: 0 0 0 1px rgba(255, 122, 61, 0.45); }
+.hero-play svg { flex: none; border-radius: 10px; }
+.hero-info { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.hero-info strong { font-family: var(--serif); font-size: 1.1rem; color: #ffe2a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-info small { color: var(--muted); font-size: 0.82rem; }
+.hero-play em { font-style: normal; font-size: 0.72rem; color: var(--ember); white-space: nowrap; }
+.hero-go { color: var(--bronze); display: grid; place-items: center; }
+.hero-del { align-self: center; padding: 8px 10px; }
+.hero-row.confirm { align-items: center; padding: 10px 12px; background: rgba(120, 30, 18, 0.35); border: 1px solid rgba(200, 50, 31, 0.7); border-radius: 12px; flex-wrap: wrap; justify-content: center; }
+.hero-row.confirm p { flex: 1 1 100%; margin: 0; color: var(--text); line-height: 1.45; }
+.btn.danger { background: #8e241a; border-color: #ff8a70; }
+.btn.danger:hover:not(:disabled) { background: #a82c1f; }
+.btn[aria-disabled="true"] { opacity: 0.6; }
+@media (max-width: 560px) { .hero-play em { display: none; } }

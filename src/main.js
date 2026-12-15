@@ -8,7 +8,8 @@ import { CLASS_IDS, CLASSES, MAX_LEVEL, SKILL_LEVELS, skillCost, xpToNext } from
 import { floorDef } from "./core/floors.js";
 import { dist, lineClear } from "./core/grid.js";
 import { MONSTERS } from "./core/monsters.js";
-import { restore, serialize, sanitize } from "./core/save.js";
+import { restore, serialize } from "./core/save.js";
+import { addHero, heroById, MAX_HEROES, removeHero, rosterFull, rosterOrder, sanitizeRoster, saveHero } from "./core/roster.js";
 import { esc, fmtInt } from "./core/text.js";
 import {
   bindRightClick, buyItem, buyPotion, canCast, createGame, descend, dropItem, enterFloor, equipItem,
@@ -20,7 +21,7 @@ import { createFx, fxFromEvents, tickFx } from "./ui/fx.js";
 import { basicIcon, FAVICON, LOGO, line, mountIcons, portrait, skillIcon } from "./ui/icons.js";
 import { camFor, screenDirToWorld, toWorld } from "./ui/iso.js";
 import {
-  classSelect, deathPanel, elderPanel, helpPanel, inventoryPanel, itemTooltip, pausePanel, saveSummary,
+  classSelect, deathPanel, elderPanel, helpPanel, inventoryPanel, itemTooltip, pausePanel,
   skillsPanel, stashPanel, titleScreen, vendorPanel, victoryPanel, wellPanel, xpLine,
 } from "./ui/panels.js";
 import { createRenderer } from "./ui/render.js";
@@ -77,9 +78,21 @@ function mouseWorld() {
 
 document.querySelector('link[rel="icon"]')?.setAttribute("href", `data:image/svg+xml,${encodeURIComponent(FAVICON)}`);
 
-function savedGame() {
-  return sanitize(load("save"));
+// The roster is read fresh from storage every time, so a second tab that made or deleted a
+// hero is never overwritten by this one. Saves from before the roster (the old single "save"
+// key) are adopted as the first slot; the old key is dropped only once the roster is written.
+function readRoster() {
+  const legacy = load("save");
+  const r = sanitizeRoster(load("roster"), legacy);
+  if (legacy && r.heroes.length && !load("roster") && save("roster", r)) remove("save");
+  return r;
 }
+function writeRoster(r) {
+  if (!save("roster", r)) toast("Không lưu được (trình duyệt chặn bộ nhớ)", "bad");
+}
+
+let activeId = null; // the hero in play, whose slot autosaves write to
+let confirmDelete = null;
 
 let stopScene = null;
 function showScene() {
@@ -96,8 +109,9 @@ function showTitle() {
   screen = "title";
   document.body.dataset.screen = "title";
   closePanel();
-  const s = savedGame();
-  $("screen").innerHTML = titleScreen(s ? saveSummary(s) : "");
+  state = null;
+  activeId = null;
+  $("screen").innerHTML = titleScreen(rosterOrder(readRoster()), { confirmId: confirmDelete, max: MAX_HEROES });
   $("screen").querySelector(".title-logo").innerHTML = LOGO;
   setAmbience(null);
   focusFirst($("screen"));
@@ -138,7 +152,10 @@ function onArrive() {
 
 function persist() {
   if (!state || DEMO) return;
-  save("save", serialize(state));
+  if (!activeId) return;
+  const r = readRoster();
+  if (!saveHero(r, activeId, serialize(state))) return; // deleted in another tab: do not bring it back
+  writeRoster(r);
   autosaveT = 15;
 }
 
@@ -286,18 +303,39 @@ function act(name, el, ev) {
     case "pickupCommon": state.options.pickupCommon = el.checked; persist(); break;
     case "cast": queueCast(slot, true); break;
     // Title screens.
-    case "continue": {
-      const s = restore(load("save"));
-      if (s) startGame(s); else { toast("Bản lưu hỏng, bắt đầu lại nhé", "bad"); remove("save"); showTitle(); }
+    case "play": {
+      const r = readRoster();
+      const slot = heroById(r, el.dataset.id);
+      const s = slot && restore(slot.save);
+      confirmDelete = null;
+      if (s) { activeId = slot.id; startGame(s); } else { toast("Không tìm thấy anh hùng này", "bad"); showTitle(); }
       break;
     }
-    case "newGame": showClassSelect(); break;
+    case "askDelete": confirmDelete = el.dataset.id; showTitle(); break;
+    case "keepHero": confirmDelete = null; showTitle(); break;
+    case "deleteHero": {
+      const r = readRoster();
+      if (removeHero(r, el.dataset.id)) { writeRoster(r); toast("Đã xóa anh hùng", "good"); }
+      confirmDelete = null;
+      showTitle();
+      break;
+    }
+    case "newGame":
+      if (rosterFull(readRoster())) toast(`Đã đủ ${MAX_HEROES} anh hùng — xóa bớt một người để tạo thêm`, "bad");
+      else showClassSelect();
+      break;
     case "pickClass": chosenClass = el.dataset.class; chosenName = $("screen").querySelector("[name=heroName]")?.value ?? ""; showClassSelect(); break;
     case "back": showTitle(); break;
     case "start": {
       chosenName = $("screen").querySelector("[name=heroName]")?.value ?? "";
       const seed = Number(params.get("seed")) || Math.floor(Math.random() * 1e9);
-      startGame(createGame({ seed, classId: chosenClass, name: chosenName.trim() }));
+      const fresh = createGame({ seed, classId: chosenClass, name: chosenName.trim() });
+      const r = readRoster();
+      const added = addHero(r, serialize(fresh)); // a slot of their own: nobody is replaced
+      if (!added.ok) { toast(`Đã đủ ${MAX_HEROES} anh hùng — xóa bớt một người để tạo thêm`, "bad"); showTitle(); break; }
+      writeRoster(r);
+      activeId = added.id;
+      startGame(fresh);
       setTimeout(() => toast("Nói chuyện với Già Làng, rồi xuống Giếng Long Mạch"), 1800);
       break;
     }

@@ -1,6 +1,6 @@
 # 04 · Testing
 
-`npm test` runs `node --test`: 118 tests, a few seconds, no dependencies.
+`npm test` runs `node --test`: 126 tests, a few seconds, no dependencies.
 
 | Suite | What it proves |
 |-------|----------------|
@@ -17,6 +17,7 @@
 | `lairs.test.js` | Lairs open only after the dragon; a flood always leaves a reachable dry stone; only the real fox casts a shadow; hearts shield Mộc Tinh; root walls cut nothing off; Tro Đế takes your class and gear; each set bonus and unique works; drops and saves; a level-14 hero of each class clears every lair, Tro Đế with all three demons still alive |
 | `aura.test.js` | One aura at a time (two with the set); rings, armour, burn and heal; death puts them out; Giáng Ma releases what is on |
 | `monk.test.js` | The third punch is heavy and a pause resets the count; Phi Cước reaches three foes untouchable; the bell soaks damage and fades; the palm lands late and stuns; the La Hán set |
+| `roster.test.js` | A new hero gets its own slot and the old one is byte-identical. Autosave touches only the active hero. A full roster (6) refuses without replacing anyone. Delete removes one hero and ids are never reused. The hero played last is listed first. A JSON round trip restores every hero. A pre-roster single save becomes slot one and creating another keeps it. Junk (bad slots, duplicate ids, markup in ids, more than six, a dangling `last`) is cleaned. |
 | `save.test.js` | A JSON round trip keeps the hero, gear, stash and floor; unknown versions and classes are rejected; junk is clamped or dropped (level, gold, potions, ranks, name, broken items, a ring on the head, floors); skills above the hero's level are reset |
 | `art.test.js` | Every item icon, skill icon, portrait, the logo and the favicon are well-formed SVG; every panel and tooltip is well-formed HTML; a hostile hero name is escaped everywhere; the projection round-trips; the page has its canvas, HUD and entry script |
 

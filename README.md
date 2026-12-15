@@ -58,13 +58,14 @@ An aura is a ring of light at the hero's feet, drawn at its true reach. See
     I and K for panels;
   - phone: a virtual joystick and skill buttons.
 - **Saving:** automatic saves to localStorage; broken or edited saves are cleaned, not trusted.
+- **Heroes:** up to six, each with a save of their own. A new hero is added beside the old ones, never over them; the title screen lists them (last played first) and deleting one asks twice. A save from before this is adopted as the first hero.
 - **Demo mode:** `?demo` lets a bot play by itself, for a booth or a screen recording.
 
 ## Run it
 
 ```bash
 npm start    # http://127.0.0.1:5173
-npm test     # 118 tests, a few seconds, no dependencies
+npm test     # 126 tests, a few seconds, no dependencies
 ```
 
 ## What the tests prove

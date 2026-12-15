@@ -12,7 +12,8 @@ It runs about **3 minutes**. Shorter versions for a quick pitch or a social post
 
 - [ ] Open the live link in a fresh browser window, full screen, sound **on**.
 - [ ] Clear saved progress (DevTools → Application → Local Storage, keys starting `longmach:`)
-      so the title screen shows "Hành trình mới".
+      so the title screen shows only "Anh hùng mới". Otherwise the saved heroes are listed
+      there, up to six, and a new hero never replaces one.
 - [ ] Have a phone ready with the same link to show the joystick and skill buttons.
 - [ ] For the boss scene, open a second tab with
       `?debug&play=lactuong&seed=3`. In the console, run `__lm.level(10)` then `__lm.toBoss()`.

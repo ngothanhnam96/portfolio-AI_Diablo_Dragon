@@ -7,8 +7,8 @@
   22 and 24.
 - **Local:** `npm start` serves on http://127.0.0.1:5173 (set `PORT` to change it). ES modules
   do not load from `file://`.
-- **Storage:** everything is kept in `localStorage` under the `longmach:` prefix (`save`,
-  `settings`). Nothing is sent anywhere.
+- **Storage:** everything is kept in `localStorage` under the `longmach:` prefix (`roster` holds every hero, `settings`;
+  the old single `save` key is adopted into the roster on first load and then removed). Nothing is sent anywhere.
 
 ## URL options
 

@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { CLASSES } from "../src/core/classes.js";
 import { BASES, makeItem, RARITIES } from "../src/core/loot.js";
 import { makeRng } from "../src/core/rng.js";
+import { serialize } from "../src/core/save.js";
 import { esc, fmtTime } from "../src/core/text.js";
 import { createGame } from "../src/core/world.js";
 import { basicIcon, FAVICON, itemIcon, LOGO, portrait, skillIcon } from "../src/ui/icons.js";
@@ -37,6 +38,8 @@ test("every icon, portrait and the logo are well-formed SVG", () => {
   assertWellFormed(readFileSync(new URL("../favicon.svg", import.meta.url), "utf8"), assert, "favicon.svg");
 });
 
+const TITLE_HEROES = [["lactuong", "Lan"], ["phapsu", "Binh"]].map(([c, n], i) => ({ id: `h${i + 1}`, save: serialize(createGame({ seed: i + 1, classId: c, name: n })) }));
+
 test("every panel renders well-formed markup in town and in the dungeon", () => {
   const s = createGame({ seed: 4, classId: "phapsu", name: "Lan" });
   const r = makeRng(2);
@@ -45,7 +48,7 @@ test("every panel renders well-formed markup in town and in the dungeon", () => 
   const panels = {
     inventory: inventoryPanel(s), skills: skillsPanel(s), vendor: vendorPanel(s), stash: stashPanel(s), well: wellPanel(s),
     elder: elderPanel(s), help: helpPanel(), pause: pausePanel({ volume: 0.5, quality: "auto", shake: true, numbers: false }),
-    death: deathPanel(s, 12), victory: victoryPanel(s), title: titleScreen("Lan · cấp 3"), titleEmpty: titleScreen(""),
+    death: deathPanel(s, 12), victory: victoryPanel(s), title: titleScreen(TITLE_HEROES), titleConfirm: titleScreen(TITLE_HEROES, { confirmId: "h2" }), titleFull: titleScreen(Array.from({ length: 6 }, (_, i) => ({ id: `h${i + 1}`, save: TITLE_HEROES[0].save }))), titleEmpty: titleScreen([]),
     classes: classSelect("xathu", "Lan"),
   };
   for (const [name, html] of Object.entries(panels)) assertWellFormed(html, assert, name);
@@ -54,7 +57,7 @@ test("every panel renders well-formed markup in town and in the dungeon", () => 
 
 test("player-typed text is escaped everywhere it is shown", () => {
   const s = createGame({ seed: 5, name: NASTY });
-  const html = [inventoryPanel(s), elderPanel(s), deathPanel(s, 1), victoryPanel(s), classSelect("lactuong", NASTY), titleScreen(NASTY)].join("");
+  const html = [inventoryPanel(s), elderPanel(s), deathPanel(s, 1), victoryPanel(s), classSelect("lactuong", NASTY), titleScreen([{ id: "h1", save: serialize(s) }])].join("");
   assert.ok(!html.includes("<img"), "no raw tag");
   assert.ok(!html.includes('onerror="'), "no raw attribute");
   assert.ok(html.includes("&lt;img"));
