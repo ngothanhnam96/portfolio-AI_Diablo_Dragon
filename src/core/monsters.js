@@ -77,7 +77,7 @@ export const MONSTERS = {
   trode: {
     name: "Tro Đế", title: "Chúa Tro", desc: "Kẻ ở dưới đáy Long Mạch, sinh ra mọi tro đen.",
     ai: "boss", hp: 1800, dmg: [13, 19], armor: 30, speed: 2.3, range: 2.4, cd: 1.1, windup: 0.5,
-    xp: 2500, gold: [400, 600], r: 0.8, pack: [1, 1], boss: true,
+    xp: 2500, gold: [400, 600], r: 1.05, pack: [1, 1], boss: true,
   },
   xichdiem: {
     name: "Xích Diệm", title: "Hỏa Long Sa Đọa", desc: "Con rồng lửa từng giữ Long Mạch, nay bị tro đen nuốt chửng.",

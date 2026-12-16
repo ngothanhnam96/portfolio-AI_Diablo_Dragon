@@ -233,9 +233,32 @@ export function drawRoot(ctx, sx, sy, root, t) {
 // Tro Đế unmasked: a tall robe of falling ash under a crown of split bronze drums.
 export function drawAshEmperor(ctx, m, t, dir, wind) {
   const lift = -10 - Math.sin(t * 1.8) * 4;
-  if (m.type === "trode") shadow(ctx, 0, 0, 34, 13, 0.5);
+  if (m.type === "trode") {
+    shadow(ctx, 0, 0, 46, 17, 0.55);
+    // A ring of ash runes on the floor marks his court.
+    ctx.save();
+    ctx.scale(1, 0.42);
+    ctx.strokeStyle = "rgba(190,150,255,0.45)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 58, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([6, 10]);
+    ctx.lineDashOffset = -t * 14;
+    ctx.beginPath(); ctx.arc(0, 0, 70, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
   ctx.scale(dir, 1);
-  glow(ctx, 0, lift - 50, 64, "#7a3aa8", 0.45);
+  // He stands taller than the heroes and the lesser demons: scale the whole figure up.
+  ctx.scale(1.4, 1.4);
+  glow(ctx, 0, lift - 50, 80, "#7a3aa8", 0.5);
+  // Split bronze-drum shards orbit him.
+  for (let k = 0; k < 4; k++) {
+    const a = t * 0.9 + (k * Math.PI) / 2;
+    const ox = Math.cos(a) * 34, oy = lift - 56 + Math.sin(a) * 9;
+    ctx.strokeStyle = "#a07a36";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(ox, oy, 5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    oval(ctx, "rgba(220,170,255,0.55)", ox, oy + 2, 1.6);
+  }
   // Robe with a ragged hem that never stops falling.
   shape(ctx, "#2a2432", [[-12, lift - 72], [12, lift - 72], [26, lift - 6], [17, lift - 14], [9, lift], [0, lift - 12], [-9, lift + 2], [-18, lift - 13], [-27, lift - 4]]);
   shape(ctx, "#463a58", [[-6, lift - 68], [6, lift - 68], [10, lift - 18], [-10, lift - 18]]);
