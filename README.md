@@ -37,7 +37,7 @@ warriors, the magic crossbow, river dragons).
   </tr>
   <tr>
     <td width="50%"><img src="docs/screens/boss5.png" alt="Ngư Tinh"><br><b>Ngư Tinh</b><br><sub>A sea-fish demon in a flooded temple.</sub></td>
-    <td width="50%"><img src="docs/screens/boss7.png" alt="Final boss"><br><b>Final boss</b><br><sub>The dragon Xích Diệm, in three phases.</sub></td>
+    <td width="50%"><img src="docs/screens/boss7.png" alt="Mộc Tinh"><br><b>Mộc Tinh</b><br><sub>A thousand-year tree demon that summons sapling minions.</sub></td>
   </tr>
 </table>
 
