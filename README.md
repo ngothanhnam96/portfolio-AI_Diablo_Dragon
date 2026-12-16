@@ -1,4 +1,18 @@
-# 🐉 Long Mạch: Tro Tàn Rồng Lửa
+<p align="center">
+  <img src="docs/banner.svg" alt="Long Mạch" width="100%">
+</p>
+
+<p align="center">
+  <b>An isometric action RPG with generated dungeons, random loot and a three-phase dragon fight. Drawn entirely in code.</b>
+</p>
+
+<p align="center">
+  <img alt="dependencies" src="https://img.shields.io/badge/dependencies-0-3f9a2f?style=flat-square"> <img alt="tests" src="https://img.shields.io/badge/tests-129%20passing-3f9a2f?style=flat-square"> <img alt="floors" src="https://img.shields.io/badge/floors-4%20%2B%20bosses-d83a2a?style=flat-square"> <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-ES%20modules-f6c445?style=flat-square">
+</p>
+
+<p align="center">
+  <img src="docs/screens/boss5.png" alt="Fighting Ngư Tinh, the sea-fish demon, in the drowned temple" width="88%">
+</p>
 
 An isometric action RPG you play in the browser. Xích Diệm, the fire dragon that guarded the
 land's dragon vein, has been swallowed by black ash. Pick a hero in the village of Làng Đá Ong,
@@ -9,6 +23,23 @@ Zero dependencies, no build step, no image files. The world, the heroes, every c
 the dragon are drawn in code on a canvas, the icons are SVG, and the sound is synthesised with
 WebAudio. The world, names and art are original; the game draws on Vietnamese myth (bronze-drum
 warriors, the magic crossbow, river dragons).
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screens/title.png" alt="Title screen"><br><b>Title screen</b><br><sub>Pick a hero and go down the mountain.</sub></td>
+    <td width="50%"><img src="docs/screens/town.png" alt="Làng Đá Ong"><br><b>Làng Đá Ong</b><br><sub>The village: a smith, a stash and the dragon-vein well.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screens/dungeon.png" alt="Generated floors"><br><b>Generated floors</b><br><sub>Isometric dungeons with packs, elites and loot.</sub></td>
+    <td width="50%"><img src="docs/screens/boss4.png" alt="Boss fight"><br><b>Boss fight</b><br><sub>Bosses with their own arenas and health bars.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screens/boss5.png" alt="Ngư Tinh"><br><b>Ngư Tinh</b><br><sub>A sea-fish demon in a flooded temple.</sub></td>
+    <td width="50%"><img src="docs/screens/boss7.png" alt="Final boss"><br><b>Final boss</b><br><sub>The dragon Xích Diệm, in three phases.</sub></td>
+  </tr>
+</table>
 
 ## The heroes
 
