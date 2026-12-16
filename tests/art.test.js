@@ -48,7 +48,7 @@ test("every panel renders well-formed markup in town and in the dungeon", () => 
   const panels = {
     inventory: inventoryPanel(s), skills: skillsPanel(s), vendor: vendorPanel(s), stash: stashPanel(s), well: wellPanel(s),
     elder: elderPanel(s), help: helpPanel(), pause: pausePanel({ volume: 0.5, quality: "auto", shake: true, numbers: false }),
-    death: deathPanel(s, 12), victory: victoryPanel(s), title: titleScreen(TITLE_HEROES), titleConfirm: titleScreen(TITLE_HEROES, { confirmId: "h2" }), titleFull: titleScreen(Array.from({ length: 6 }, (_, i) => ({ id: `h${i + 1}`, save: TITLE_HEROES[0].save }))), titleEmpty: titleScreen([]),
+    death: deathPanel(s, 12), victory: victoryPanel(s), title: titleScreen(TITLE_HEROES), titleConfirm: titleScreen(TITLE_HEROES, { confirmId: "h2" }), titleRename: titleScreen(TITLE_HEROES, { renameId: "h1" }), titleFull: titleScreen(Array.from({ length: 6 }, (_, i) => ({ id: `h${i + 1}`, save: TITLE_HEROES[0].save }))), titleEmpty: titleScreen([]),
     classes: classSelect("xathu", "Lan"),
   };
   for (const [name, html] of Object.entries(panels)) assertWellFormed(html, assert, name);
@@ -57,7 +57,7 @@ test("every panel renders well-formed markup in town and in the dungeon", () => 
 
 test("player-typed text is escaped everywhere it is shown", () => {
   const s = createGame({ seed: 5, name: NASTY });
-  const html = [inventoryPanel(s), elderPanel(s), deathPanel(s, 1), victoryPanel(s), classSelect("lactuong", NASTY), titleScreen([{ id: "h1", save: serialize(s) }])].join("");
+  const html = [inventoryPanel(s), elderPanel(s), deathPanel(s, 1), victoryPanel(s), classSelect("lactuong", NASTY), titleScreen([{ id: "h1", save: serialize(s) }]), titleScreen([{ id: "h1", save: serialize(s) }], { renameId: "h1" })].join("");
   assert.ok(!html.includes("<img"), "no raw tag");
   assert.ok(!html.includes('onerror="'), "no raw attribute");
   assert.ok(html.includes("&lt;img"));

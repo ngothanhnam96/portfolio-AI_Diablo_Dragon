@@ -279,7 +279,7 @@ export function victoryPanel(state) {
  * first); `confirmId` is the hero whose delete is waiting for a second tap; `max` is the roster
  * size limit. A full roster keeps the button but explains itself instead of replacing anyone.
  */
-export function titleScreen(heroes = [], { confirmId = null, max = 6 } = {}) {
+export function titleScreen(heroes = [], { confirmId = null, renameId = null, max = 6 } = {}) {
   const full = heroes.length >= max;
   const rows = heroes.map(({ id, save }, i) => {
     const name = heroLabel(save.hero);
@@ -290,12 +290,22 @@ export function titleScreen(heroes = [], { confirmId = null, max = 6 } = {}) {
         <button class="btn small" data-act="keepHero">Giữ lại</button>
       </li>`;
     }
+    if (id === renameId) {
+      return `<li class="hero-row rename" role="group" aria-label="Đổi tên ${esc(name)}">
+        <label>Tên mới cho ${esc(CLASSES[save.hero.classId].name)} cấp ${save.hero.level}
+          <input type="text" name="renameHero" data-id="${esc(id)}" maxlength="16" value="${esc(save.hero.name)}" placeholder="${esc(CLASSES[save.hero.classId].name)}" autocomplete="off" autofocus>
+        </label>
+        <button class="btn small primary" data-act="saveName" data-id="${esc(id)}">${line("save", 14)}Lưu tên</button>
+        <button class="btn small" data-act="cancelRename">Hủy</button>
+      </li>`;
+    }
     return `<li class="hero-row${i === 0 ? " last" : ""}">
       <button class="hero-play" data-act="play" data-id="${esc(id)}" ${i === 0 ? "autofocus" : ""} aria-label="Chơi ${esc(name)}, cấp ${save.hero.level}">
         ${portrait(save.hero.classId, 44)}
         <span class="hero-info"><strong>${esc(name)}</strong><small>Cấp ${save.hero.level} · ${esc(saveWhere(save))}</small></span>
         ${i === 0 ? `<em>Lần chơi gần nhất</em>` : `<span class="hero-go">${line("play", 18)}</span>`}
       </button>
+      <button class="btn small ghost hero-edit" data-act="askRename" data-id="${esc(id)}" aria-label="Đổi tên ${esc(name)}" title="Đổi tên">${line("pencil", 14)}</button>
       <button class="btn small ghost hero-del" data-act="askDelete" data-id="${esc(id)}" aria-label="Xóa ${esc(name)}" title="Xóa nhân vật này">${line("close", 14)}</button>
     </li>`;
   }).join("");

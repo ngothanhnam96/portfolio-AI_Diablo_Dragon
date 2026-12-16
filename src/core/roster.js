@@ -7,7 +7,10 @@
 // way a single save always was. Saves from before the roster existed (one hero under the old
 // "save" key) are adopted as the first slot.
 
+import { CLASSES } from "./classes.js";
 import { sanitize } from "./save.js";
+
+export const NAME_MAX = 16;
 
 export const ROSTER_VERSION = 1;
 export const MAX_HEROES = 6;
@@ -65,6 +68,21 @@ export function saveHero(roster, id, save) {
   slot.save = save;
   roster.last = id;
   return true;
+}
+
+/** A tidy hero name: no stray spaces, at most NAME_MAX characters. */
+export const cleanName = (s) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, NAME_MAX).trim();
+
+/**
+ * Rename one hero. Only the name changes: level, gear and progress are not touched, and the
+ * other heroes are not looked at. A blank name goes back to the class name, as at creation.
+ * Returns the name that was stored, or null for an unknown id.
+ */
+export function renameHero(roster, id, name) {
+  const slot = heroById(roster, id);
+  if (!slot) return null;
+  slot.save.hero.name = cleanName(name) || CLASSES[slot.save.hero.classId].name;
+  return slot.save.hero.name;
 }
 
 /** Delete one hero; everyone else is untouched. `last` falls back to the newest left. */

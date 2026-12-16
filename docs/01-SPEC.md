@@ -12,7 +12,7 @@ Làng Đá Ong go down through four floors under the mountain to free it.
 
 ## Game loop
 
-1. On the title screen, pick one of up to six saved heroes, or make a new one. A new hero never replaces an old one; delete (with a confirm step) to free a slot.
+1. On the title screen, pick one of up to six saved heroes, or make a new one. A new hero never replaces an old one; rename a hero with the pencil, or delete (with a confirm step) to free a slot.
 2. Pick one of three heroes and type a name.
 3. In the village, talk to the elder, buy potions or gear at the smithy, store items in the
    chest, then use the Giếng Long Mạch well to go down.

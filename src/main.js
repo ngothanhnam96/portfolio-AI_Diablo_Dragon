@@ -9,7 +9,7 @@ import { floorDef } from "./core/floors.js";
 import { dist, lineClear } from "./core/grid.js";
 import { MONSTERS } from "./core/monsters.js";
 import { restore, serialize } from "./core/save.js";
-import { addHero, heroById, MAX_HEROES, removeHero, rosterFull, rosterOrder, sanitizeRoster, saveHero } from "./core/roster.js";
+import { addHero, heroById, renameHero, MAX_HEROES, removeHero, rosterFull, rosterOrder, sanitizeRoster, saveHero } from "./core/roster.js";
 import { esc, fmtInt } from "./core/text.js";
 import {
   bindRightClick, buyItem, buyPotion, canCast, createGame, descend, dropItem, enterFloor, equipItem,
@@ -93,6 +93,7 @@ function writeRoster(r) {
 
 let activeId = null; // the hero in play, whose slot autosaves write to
 let confirmDelete = null;
+let renameId = null;
 
 let stopScene = null;
 function showScene() {
@@ -111,7 +112,7 @@ function showTitle() {
   closePanel();
   state = null;
   activeId = null;
-  $("screen").innerHTML = titleScreen(rosterOrder(readRoster()), { confirmId: confirmDelete, max: MAX_HEROES });
+  $("screen").innerHTML = titleScreen(rosterOrder(readRoster()), { confirmId: confirmDelete, renameId, max: MAX_HEROES });
   $("screen").querySelector(".title-logo").innerHTML = LOGO;
   setAmbience(null);
   focusFirst($("screen"));
@@ -311,8 +312,19 @@ function act(name, el, ev) {
       if (s) { activeId = slot.id; startGame(s); } else { toast("Không tìm thấy anh hùng này", "bad"); showTitle(); }
       break;
     }
-    case "askDelete": confirmDelete = el.dataset.id; showTitle(); break;
-    case "keepHero": confirmDelete = null; showTitle(); break;
+    case "askDelete": confirmDelete = el.dataset.id; renameId = null; showTitle(); break;
+    case "askRename": renameId = el.dataset.id; confirmDelete = null; showTitle(); break;
+    case "cancelRename": renameId = null; showTitle(); break;
+    case "saveName": {
+      const r = readRoster();
+      const input = $("screen").querySelector("[name=renameHero]");
+      const name = renameHero(r, el.dataset.id, input?.value ?? "");
+      if (name !== null) { writeRoster(r); toast(`Đã đổi tên thành ${name}`, "good"); }
+      renameId = null;
+      showTitle();
+      break;
+    }
+    case "keepHero": confirmDelete = null; renameId = null; showTitle(); break;
     case "deleteHero": {
       const r = readRoster();
       if (removeHero(r, el.dataset.id)) { writeRoster(r); toast("Đã xóa anh hùng", "good"); }
@@ -698,7 +710,12 @@ window.addEventListener("pointerup", (e) => {
 });
 
 window.addEventListener("keydown", (e) => {
-  if (e.target.matches?.("input[type=text]")) { if (e.key === "Enter" && screen === "title") act("start"); return; }
+  if (e.target.matches?.("input[type=text]")) { if (e.key === "Enter" && screen === "title") {
+      if (e.target.name === "renameHero") act("saveName", e.target.closest("li").querySelector("[data-act=saveName]"));
+      else act("start");
+    }
+    if (e.key === "Escape" && renameId) act("cancelRename");
+    return; }
   if (e.key === "Escape") {
     e.preventDefault();
     if (panel) closePanel();

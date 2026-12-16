@@ -362,10 +362,15 @@ body.bigmap #minimap { width: min(420px, 60vw); height: min(420px, 60vw); }
 .hero-info small { color: var(--muted); font-size: 0.82rem; }
 .hero-play em { font-style: normal; font-size: 0.72rem; color: var(--ember); white-space: nowrap; }
 .hero-go { color: var(--bronze); display: grid; place-items: center; }
-.hero-del { align-self: center; padding: 8px 10px; }
+.hero-del, .hero-edit { align-self: center; padding: 8px 10px; }
 .hero-row.confirm { align-items: center; padding: 10px 12px; background: rgba(120, 30, 18, 0.35); border: 1px solid rgba(200, 50, 31, 0.7); border-radius: 12px; flex-wrap: wrap; justify-content: center; }
 .hero-row.confirm p { flex: 1 1 100%; margin: 0; color: var(--text); line-height: 1.45; }
 .btn.danger { background: #8e241a; border-color: #ff8a70; }
 .btn.danger:hover:not(:disabled) { background: #a82c1f; }
 .btn[aria-disabled="true"] { opacity: 0.6; }
 @media (max-width: 560px) { .hero-play em { display: none; } }
+.hero-row.rename { align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px; background: var(--panel-2); border: 1px solid var(--ember); border-radius: 12px; }
+.hero-row.rename label { flex: 1 1 100%; display: grid; gap: 6px; text-align: left; color: var(--muted); font-size: 0.85rem; }
+.hero-row.rename input { user-select: text; width: 100%; background: #120b07; color: var(--text); border: 1px solid var(--line-strong); border-radius: 8px; padding: 8px 12px; font-size: 1rem; }
+.hero-row.rename input:focus-visible { outline: 2px solid #ffe2a0; outline-offset: 1px; }
+.hero-row.rename .btn { flex: 1 1 0; justify-content: center; }

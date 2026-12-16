@@ -1,6 +1,7 @@
+import { CLASSES } from "../src/core/classes.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addHero, heroById, MAX_HEROES, emptyRoster, removeHero, rosterFull, rosterOrder, sanitizeRoster, saveHero } from "../src/core/roster.js";
+import { addHero, cleanName, heroById, MAX_HEROES, NAME_MAX, renameHero, emptyRoster, removeHero, rosterFull, rosterOrder, sanitizeRoster, saveHero } from "../src/core/roster.js";
 import { restore, serialize } from "../src/core/save.js";
 import { createGame } from "../src/core/world.js";
 
@@ -100,4 +101,40 @@ test("junk is cleaned: bad slots dropped, duplicates removed, size capped, last 
   assert.ok(r.heroes.every((h) => /^h\d+$/.test(h.id)));
   assert.ok(heroById(r, r.last), "last points at a real hero");
   assert.ok(r.next > Math.max(...r.heroes.map((h) => Number(h.id.slice(1)))));
+});
+
+test("renaming changes only the name of one hero", () => {
+  const r = emptyRoster();
+  const a = addHero(r, heroSave("lactuong", "An")).id;
+  const b = addHero(r, heroSave("phapsu", "Binh", 2)).id;
+  const s = createGame({ seed: 1, classId: "lactuong", name: "An" });
+  s.hero.gold = 555;
+  saveHero(r, a, serialize(s));
+  const other = JSON.stringify(heroById(r, b));
+  const before = JSON.parse(JSON.stringify(heroById(r, a).save));
+  assert.equal(renameHero(r, a, "  Lan   Anh  "), "Lan Anh", "spaces tidied");
+  const after = heroById(r, a).save;
+  assert.equal(after.hero.name, "Lan Anh");
+  assert.deepEqual({ ...after, hero: { ...after.hero, name: 0 } }, { ...before, hero: { ...before.hero, name: 0 } }, "nothing but the name changed");
+  assert.equal(JSON.stringify(heroById(r, b)), other, "the other hero is untouched");
+  assert.ok(restore(after), "still loads");
+});
+
+test("a blank name goes back to the class name, a long one is cut, an unknown id does nothing", () => {
+  const r = emptyRoster();
+  const a = addHero(r, heroSave("phapsu", "Binh")).id;
+  assert.equal(renameHero(r, a, "   "), CLASSES.phapsu.name);
+  assert.equal(renameHero(r, a, undefined), CLASSES.phapsu.name);
+  assert.equal(renameHero(r, a, "x".repeat(40)).length, NAME_MAX);
+  assert.equal(cleanName(" a\n\tb "), "a b");
+  assert.equal(renameHero(r, "h99", "Zed"), null);
+  assert.equal(r.heroes.length, 1);
+});
+
+test("a renamed hero survives JSON and keeps markup out of the screen", () => {
+  const r = emptyRoster();
+  const a = addHero(r, heroSave("lactuong", "An")).id;
+  renameHero(r, a, "<b>x</b>");
+  const back = sanitizeRoster(JSON.parse(JSON.stringify(r)));
+  assert.equal(heroById(back, a).save.hero.name, "<b>x</b>", "stored as typed; escaped when drawn");
 });
